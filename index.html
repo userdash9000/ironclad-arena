@@ -4230,9 +4230,24 @@ function mk3(r){
     +' gq=mix(gq,rq,clamp(vOn.x*1.5-0.25,0.0,1.0)); gq=mix(gq,mq,clamp(vOn.z,0.0,1.0)); diffuseColor.rgb*=gq;\n'
     +' diffuseColor.rgb*=mix(vec3(1.07,1.0,0.84),vec3(0.9,1.03,0.92),nn(vWp.xz*0.0042))*(0.93+0.14*nn(vWp.zx*0.0013));\n'
     +' { float gl=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11)); diffuseColor.rgb=mix(vec3(gl),diffuseColor.rgb,0.74)*vec3(0.97,0.93,0.9); }\n'
-    +' float rk=clamp((1.0-vColor.a)/0.9,0.0,1.0); diffuseColor.a=1.0; rk=smoothstep(0.3,0.72,rk+(nn(vWp.xz*0.035)-0.5)*0.3+(nn(vWp.xz*0.21)-0.5)*0.16);\n'
-    +' if (rk>0.0){ float rl=dot(texture2D(uD,vWp.xz*uDp.y*0.37).rgb,vec3(0.3,0.59,0.11))/dot(uDa,vec3(0.3,0.59,0.11)); vec3 rc=mix(vec3(0.47,0.45,0.42),uDa*0.9,0.3)*clamp(rl,0.5,1.6)*(0.8+0.4*nn(vec2(vWp.y*0.3+nn(vWp.xz*0.02)*3.0,(vWp.x+vWp.z)*0.012)));\n'
-    +'  diffuseColor.rgb=mix(diffuseColor.rgb,rc*dot(vColor.rgb,vec3(0.3333))*1.05,rk*0.9); }\n'
+    /* close to the eye a finer layer of the ground picture keeps it from going soft */
+    +' float pa=max(-uFx2.x,0.0), cd=length(vWp-cameraPosition), vl=dot(vColor.rgb,vec3(0.3333)), road=clamp(vOn.x*1.5-0.25,0.0,1.0);\n'
+    +' diffuseColor.rgb*=mix(vec3(1.0),dfn(texture2D(uD,q2*5.3+vec2(0.21,0.67)).rgb,uDa),uDp.z*0.6*(1.0-smoothstep(50.0,380.0,cd)));\n'
+    /* no field is one colour: patches worn to bare earth, stretches bleached by the sun, darker growth where it is lush */
+    +' vec3 earth=uDa3*mq*1.05*vl;\n'
+    +' if (pa>0.0){ float m1=nn(vWp.xz*0.0105+vec2(3.1,7.7)), m2=nn(vWp.xz*0.043), m3=nn(vWp.xz*0.19), bare=smoothstep(0.64,0.78,m1*0.62+m2*0.28+m3*0.1)*pa*(1.0-road);\n'
+    +'  diffuseColor.rgb=mix(diffuseColor.rgb,earth,bare*0.82);\n'
+    +'  float dry=smoothstep(0.5,0.75,nn(vWp.xz*0.0068+vec2(11.3,2.9))*0.7+m2*0.3)*pa*(1.0-bare); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.2,1.06,0.68)+vec3(0.03,0.02,0.0),dry*0.55);\n'
+    +'  float lush=smoothstep(0.55,0.8,nn(vWp.xz*0.009+vec2(5.5,9.1))*0.75+m3*0.25)*pa; diffuseColor.rgb*=mix(vec3(1.0),vec3(0.78,0.9,0.76),lush*0.6); }\n'
+    /* damp earth down the banks to the water */
+    +' diffuseColor.rgb=mix(diffuseColor.rgb,earth*0.6,smoothstep(-0.9,-3.8,vWp.y)*0.78*(1.0-road));\n'
+    /* slopes: the turf thins to dry grass and soil first, and only the steep faces are bare rock, bedded in layers and cracked */
+    +' float r0=clamp((1.0-vColor.a)/0.9,0.0,1.0)+(nn(vWp.xz*0.035)-0.5)*0.3+(nn(vWp.xz*0.21)-0.5)*0.16; diffuseColor.a=1.0; float thin=smoothstep(0.1,0.5,r0), rk=smoothstep(0.46,0.84,r0);\n'
+    +' diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*vec3(1.14,1.03,0.76),earth,0.4),thin*(0.3+0.35*min(pa,1.0)));\n'
+    +' if (rk>0.0){ float rl=dot(texture2D(uD,vWp.xz*uDp.y*0.37).rgb,vec3(0.3,0.59,0.11))/dot(uDa,vec3(0.3,0.59,0.11)); float bed=nn(vec2(vWp.y*0.3+nn(vWp.xz*0.02)*3.0,(vWp.x+vWp.z)*0.012));\n'
+    +'  vec3 rc=mix(vec3(0.43,0.4,0.36),uDa*0.8,0.25)*clamp(rl,0.5,1.6)*(0.7+0.5*bed)*mix(vec3(1.0),vec3(1.1,0.98,0.84),nn(vWp.xz*0.006+4.4));\n'
+    +'  rc*=1.0-0.4*smoothstep(0.7,0.78,nn(vWp.xz*0.09+vWp.y*0.17))-0.25*smoothstep(0.74,0.8,nn(vWp.zx*0.31+vWp.y*0.4));\n'
+    +'  diffuseColor.rgb=mix(diffuseColor.rgb,rc*vl*0.9,rk*0.92); }\n'
     /* sunlight focused by the ripples plays over the river bed, brightest in the shallows */
     +' if (vWp.y<-5.2){ vec2 cp=vWp.xz*0.085; float tt=uFx.w, c1=nn(cp+vec2(tt*0.33,tt*0.21)+nn(cp*0.7-tt*0.2)*1.5), c2=nn(cp*1.7-vec2(tt*0.3,-tt*0.26)+c1*1.2);\n'
     +'  float ca=pow(1.0-abs(c1-0.5)*2.0,5.0)*0.7+pow(1.0-abs(c2-0.5)*2.0,7.0)*0.6, dp=clamp((-5.0-vWp.y)/11.0,0.0,1.0);\n'
@@ -4282,7 +4297,7 @@ function mk3(r){
     const m=p.l[p.i]||(p.l[p.i]=mkMat(lit,{blend:S.blend,add:S.add,dt:S.dt,dw:S.dw,po:S.po,fog:S.fog})); p.i++;
     const t=o.tint, u=m.userData.u; m.map=o.tex||null; m.alphaTest=o.cut||0; if (t){ m.color.setRGB(t[0],t[1],t[2]); m.opacity=t[3]===undefined?1:t[3]; } else { m.color.setRGB(1,1,1); m.opacity=1; }
     { const d=o.d, e=d?dtex(d[0]):null; if (e && e.ok){ u.uD.value=e.c; u.uDN.value=e.n; u.uDp.value.set(d[1],d[2],d[3],d[4]||0); u.uDa.value.set(e.avg[0],e.avg[1],e.avg[2]); let e2=d[5]?dtex(d[5]):e, e3=d[6]?dtex(d[6]):e; if (!e2.ok) e2=e; if (!e3.ok) e3=e; u.uD2.value=e2.c; u.uDa2.value.set(e2.avg[0],e2.avg[1],e2.avg[2]); u.uD3.value=e3.c; u.uDa3.value.set(e3.avg[0],e3.avg[1],e3.avg[2]); if (d[1]===2){ const w=d[8]||0, q=V3.dust||[.5,.44,.33]; u.uDa2.value.set(w,w?-1:1,0); if (w) u.uDa3.value.set(q[0],q[1],q[2]); } } else u.uDp.value.set(0,0,0,0); }
-    u.uFx2.value.set(o.sss||0,(lit && !o.det && !o.flat && !o.cut && !o.water && !o.sky && !S.blend)?1:0,S.add?2.1:1,o.water?-1:(o.wind||0)); u.uSp.value=(o.d && o.d[7])||0; u.uAdd.value=o.add||0; u.uUVT.value.set(o.us?o.us[0]:1,o.us?o.us[1]:1,o.off||0,o.offv||0); u.uFx.value.set(o.det?2:(o.unlit||o.add>.9)?0:1,o.dith?1:0,o.sky?2+o.sky:o.water?1:0,performance.now()/1000%1000);
+    u.uFx2.value.set(o.sss||(o.pat?-o.pat:0),(lit && !o.det && !o.flat && !o.cut && !o.water && !o.sky && !S.blend)?1:0,S.add?2.1:1,o.water?-1:(o.wind||0)); u.uSp.value=(o.d && o.d[7])||0; u.uAdd.value=o.add||0; u.uUVT.value.set(o.us?o.us[0]:1,o.us?o.us[1]:1,o.off||0,o.offv||0); u.uFx.value.set(o.det?2:(o.unlit||o.add>.9)?0:1,o.dith?1:0,o.sky?2+o.sky:o.water?1:0,performance.now()/1000%1000);
     let it=meshes[n]; if (!it){ it=meshes[n]=new T.Mesh(g,m); it.matrixAutoUpdate=false; it.matrixWorldAutoUpdate=false; it.frustumCulled=false; scene.add(it); }
     n++; it.userData.w=!!o.water; if (o.water) wat=true; it.visible=true; it.geometry=g; it.material=m; it.matrix.fromArray(M||m4.id); it.matrixWorld.copy(it.matrix); it.renderOrder=n;
     it.castShadow=lit && !o.det && !o.flat && !S.blend && S.dt; it.receiveShadow=lit; };
@@ -4721,6 +4736,7 @@ function ground3(){
   let src=G.ground;
   if (src.width>V3.maxT || src.height>V3.maxT){ const k=V3.maxT/Math.max(src.width,src.height), c=document.createElement('canvas'); c.width=Math.floor(src.width*k); c.height=Math.floor(src.height*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height); src=c; }
   V3.gt=texFrom(src); atlas3();
+  V3.gp=TH.snow?0:({desert:.35,jungle:.6,factory:.5,ash:.3}[TH.id]||1);
   V3.gd=[{winter:'snow_02',desert:'sand_01',jungle:'forrest_ground_01',factory:'gravelly_sand',ash:'gravelly_sand'}[TH.id]||'leafy_grass',1,1/64,.8,.55,{desert:1,jungle:1,winter:1,ash:1}[TH.id]?'brown_mud_dry':'asphalt_02','brown_mud_dry'];
   { const q=c3(TH.dirt||TH.base), a=TEXD&&TEXD[V3.gd[0]]?TEXD[V3.gd[0]].avg:[.5,.45,.35]; V3.dust=TH.snow?[.62,.63,.64]:[q[0]*.5+a[0]*.5+.06,q[1]*.5+a[1]*.5+.05,q[2]*.5+a[2]*.5+.03]; }
   V3.bn=-1; mkTrees3();
@@ -4783,8 +4799,8 @@ function ground3d(eye,fwd,asp,high){ const R=high?2300:3400, out=[], now=perform
     const key=tx+ty*4096; let ch=V3.ch.get(key); if (!ch){ if (built>=2 && d2>TS*1.6) continue; ch=mkChunk(tx,ty); built++; } else if (ch.stale && built<3){ gl.deleteBuffer(ch.gm.b); ch=mkChunk(tx,ty); built++; } ch.used=V3.fr;
     const t0=d2<2000?getTile(tx,ty):TILES.get(key), t=t0 && (t0.tex || t0.born!==TFR)?t0:null;
     if (t){ if (!t.tex || (t.dirty && ups<2)){ tileUp(t,now); ups++; } else if (t.mip && now>t.mip){ gl.bindTexture(gl.TEXTURE_2D,t.tex); gl.generateMipmap(gl.TEXTURE_2D); t.mip=0; }
-      dm(ch.gm,m4.id,{tex:t.tex,unlit:true,det:1,d:V3.gd}); if (d2<2100) out.push(t); }
-    else dm(ch.gm,m4.id,{tex:V3.gt,unlit:true,det:1,d:V3.gd,us:[TS/WW,TS/WH],off:tx*TS/WW,offv:ty*TS/WH}); }
+      dm(ch.gm,m4.id,{tex:t.tex,unlit:true,det:1,d:V3.gd,pat:V3.gp}); if (d2<2100) out.push(t); }
+    else dm(ch.gm,m4.id,{tex:V3.gt,unlit:true,det:1,d:V3.gd,pat:V3.gp,us:[TS/WW,TS/WH],off:tx*TS/WW,offv:ty*TS/WH}); }
   if (V3.ch.size>240) for (const [k,ch] of V3.ch) if (ch.used<V3.fr-900){ gl.deleteBuffer(ch.gm.b); V3.ch.delete(k); }
   return out; }
 /* one sheet of wall, window, door and shutter pictures in neutral greys; each building tints them with its own colours */
