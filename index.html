@@ -194,15 +194,24 @@ const TANKS = [
   {id:'centurion', name:'Centurion Mk 5/2', nation:'UK', year:1959, cls:'Main battle tank', gunName:'105 mm L7A1 rifled', wt:51, cost:0,
    kmh:35, hp:210, armor:[95,45,38], dmg:60, pen:95, rld:1.4, turn:1.6, trav:1.9, size:21, color:'#4f5a3c', barL:2.3, barW:.2,
    desc:'The first of the post-war main battle tanks, here with the 105 mm L7 that half the West went on to copy. Slow, steady and accurate. Keep your front toward the enemy.'},
+  {id:'pt76', name:'PT-76B', nation:'USSR', year:1958, cls:'Light amphibious tank', gunName:'76 mm D-56TS rifled', wt:15, cost:250,
+   kmh:44, hp:150, armor:[30,15,15], dmg:42, pen:70, rld:1.1, turn:2.4, trav:2.6, size:18, color:'#56613f', barL:1.5, barW:.13,
+   desc:'A thin-skinned scout that floats. Its 76 mm gun is quick but weak, so use the speed and the turn rate and stay off the front line.'},
   {id:'t55', name:'T-55A', nation:'USSR', year:1958, cls:'Main battle tank', gunName:'100 mm D-10T2S rifled', wt:36, cost:400,
    kmh:50, hp:230, armor:[100,50,40], dmg:66, pen:100, rld:1.7, turn:1.8, trav:1.8, size:19, color:'#58643f', barL:2.0, barW:.19,
    desc:'The most-built tank in history. A low dome turret that is hard to hit and a hard-hitting 100 mm gun, in a cramped hull with a slow rate of fire.'},
   {id:'t62', name:'T-62', nation:'USSR', year:1961, cls:'Main battle tank', gunName:'115 mm U-5TS smoothbore', wt:37, cost:900,
    kmh:50, hp:280, armor:[115,55,40], dmg:92, pen:140, rld:2.3, turn:1.8, trav:1.7, size:20, color:'#55613e', barL:2.4, barW:.2,
    desc:'The first tank to carry a smoothbore gun firing fin-stabilised shot. It hits much harder than the T-55 it grew from, but it reloads slowly.'},
+  {id:'t10', name:'T-10M', nation:'USSR', year:1957, cls:'Heavy tank', gunName:'122 mm M-62-T2 rifled', wt:52, cost:1300,
+   kmh:42, hp:400, armor:[150,90,70], dmg:100, pen:150, rld:3.0, turn:1.2, trav:1.0, size:22, color:'#515d3c', barL:2.5, barW:.22,
+   desc:'The last Soviet heavy tank: thick cast armor and a 122 mm gun that hits harder than anything else of its day, paid for with a slow reload and a slow turret.'},
   {id:'leopard1', name:'Leopard 1A1', nation:'Germany', year:1965, cls:'Main battle tank', gunName:'105 mm L7A3 rifled', wt:40, cost:1600,
    kmh:65, hp:250, armor:[70,35,25], dmg:86, pen:150, rld:1.6, turn:2.1, trav:2.2, size:21, color:'#5d6245', barL:2.3, barW:.2,
    desc:'Built on the idea that speed protects better than steel. The fastest tank of its day with an accurate 105 mm gun and thin armour. Shoot, then move.'},
+  {id:'amx30', name:'AMX-30B', nation:'France', year:1966, cls:'Main battle tank', gunName:'105 mm CN-105-F1 rifled', wt:36, cost:2100,
+   kmh:65, hp:270, armor:[80,40,30], dmg:76, pen:140, rld:1.5, turn:1.9, trav:2.0, size:20, color:'#5a6444', barL:2.45, barW:.18,
+   desc:'France traded armor for speed: a light, low tank with a rounded cast turret and a 105 mm gun firing a hard-hitting shaped charge. Quick, but it cannot take a hit.'},
   {id:'m60', name:'M60A1', nation:'USA', year:1962, cls:'Main battle tank', gunName:'105 mm M68 rifled', wt:48, cost:2600,
    kmh:48, hp:360, armor:[130,74,50], dmg:92, pen:155, rld:1.8, turn:1.6, trav:1.8, size:22, color:'#5a673c', barL:2.3, barW:.2,
    desc:'A tall hull under a long needle-nosed turret with its own machine-gun cupola. Thick armour and a dependable 105 mm: the American workhorse of the Cold War.'},
@@ -212,6 +221,9 @@ const TANKS = [
   {id:'t72', name:'T-72B', nation:'USSR', year:1985, cls:'Main battle tank', gunName:'125 mm 2A46M smoothbore', wt:44, cost:8000, modern:true,
    kmh:60, hp:480, armor:[250,85,55], dmg:145, pen:265, rld:2.3, turn:1.8, trav:1.8, size:21, color:'#4f5c3b', barL:2.5, barW:.2,
    desc:'The Cold War\'s standard Soviet tank: a 125 mm gun with an autoloader in a low hull covered with reactive armor bricks. Nearly a T-90 for less money.'},
+  {id:'t64', name:'T-64BV', nation:'USSR', year:1985, cls:'Main battle tank', gunName:'125 mm 2A46M-1 smoothbore', wt:42, cost:7000, modern:true,
+   kmh:60, hp:450, armor:[240,80,55], dmg:142, pen:260, rld:2.2, turn:1.8, trav:1.9, size:21, color:'#4c5a3a', barL:2.5, barW:.2,
+   desc:'The tank that started the Soviet line of autoloaders and composite armor, here covered in reactive bricks. Compact and well armed, with a quick autoloader.'},
   {id:'t90', name:'T-90A', nation:'Russia', year:2004, cls:'Main battle tank', gunName:'125 mm 2A46M smoothbore', wt:47, cost:9000, modern:true,
    kmh:60, hp:520, armor:[260,90,60], dmg:150, pen:280, rld:2.2, turn:1.9, trav:2.0, size:21, color:'#4d5c3b', barL:2.5, barW:.2,
    desc:'A modern main battle tank: low, compact and covered in explosive reactive armor bricks, with an autoloader feeding the 125 mm gun. The cheapest way into the modern era. Electronics can be fitted in the upgrade list.'},
@@ -227,6 +239,12 @@ const TANKS = [
   {id:'leopard2', name:'Leopard 2A6', nation:'Germany', year:2001, cls:'Main battle tank', gunName:'120 mm Rh-120 L/55', wt:62, cost:13000, modern:true,
    kmh:70, hp:560, armor:[290,100,60], dmg:160, pen:310, rld:2.0, turn:1.9, trav:2.2, size:23, color:'#4a5440', barL:2.75, barW:.2,
    desc:'Arrow-shaped add-on turret armor and the long L/55 gun, the hardest-hitting cannon in the arena, on a fast and agile hull.'},
+  {id:'leopard2a7', name:'Leopard 2A7', nation:'Germany', year:2014, cls:'Main battle tank', gunName:'120 mm Rh-120 L/55', wt:64, cost:16500, modern:true,
+   kmh:68, hp:610, armor:[310,110,65], dmg:165, pen:320, rld:1.95, turn:1.85, trav:2.2, size:23, color:'#4a5440', barL:2.75, barW:.2,
+   desc:'The 2A6 brought up to date: heavier roof and belly protection, a new commander\'s sight, crew cooling in the turret rear and a programmable round for the L/55.'},
+  {id:'k2', name:'K2 Black Panther', nation:'South Korea', year:2014, cls:'Main battle tank', gunName:'120 mm CN08 L/55', wt:55, cost:16000, modern:true,
+   kmh:70, hp:560, armor:[290,100,60], dmg:160, pen:315, rld:1.7, turn:2.1, trav:2.3, size:22, color:'#4d5a40', barL:2.7, barW:.2,
+   desc:'A bustle autoloader behind the long L/55 gun, and a suspension that can kneel. Fast to reload and quick on its tracks, with armor just short of the heaviest Western tanks.'},
   {id:'abrams', name:'M1A2 Abrams', nation:'USA', year:1992, cls:'Main battle tank', gunName:'120 mm M256 smoothbore', wt:63, cost:15000, modern:true,
    kmh:67, hp:600, armor:[310,100,60], dmg:160, pen:300, rld:1.9, turn:1.8, trav:2.4, size:23, color:'#a8997a', barL:2.6, barW:.2,
    desc:'A gas-turbine engine, depleted-uranium composite armor and one of the fastest turrets of the modern tanks. Long the top of the garage.'},
@@ -279,7 +297,7 @@ const ENEMY = {
 };
 const kmh2px = k => 60 + k*1.6;
 const GS0 = Math.min(1.5, Math.max(1, window.devicePixelRatio||1));   /* terrain resolution */
-{ const M={centurion:'roundel',chieftain:'roundel',m60:'star',leopard1:'cross',sherman:'star',hellcat:'star',t34:'redstar',firefly:'roundel',panther:'cross',tiger:'cross',jagdpanther:'cross',stuart:'star',pershing:'star',cromwell:'roundel',churchill:'roundel',su100:'redstar',kingtiger:'cross',leopard2:'cross',abrams:'star',lvt:'star',pz4:'cross',stug:'cross',kv1:'redstar'};
+{ const M={centurion:'roundel',chieftain:'roundel',m60:'star',leopard1:'cross',sherman:'star',hellcat:'star',t34:'redstar',firefly:'roundel',panther:'cross',tiger:'cross',jagdpanther:'cross',stuart:'star',pershing:'star',cromwell:'roundel',churchill:'roundel',su100:'redstar',kingtiger:'cross',leopard2:'cross',leopard2a7:'cross',pt76:'redstar',t10:'redstar',t64:'redstar',amx30:'roundel',abrams:'star',lvt:'star',pz4:'cross',stug:'cross',kv1:'redstar'};
   ENEMY.how={id:'e_mhow', name:'D-30 howitzer', hp:130, kmh:0, turn:0, trav:.8, dmg:0, pen:0, rld:8, range:0, r:17, color:'#56613f', coins:55, armor:[20,5,5], barL:1.6, barW:.16, static:true, pit:true, arty:true, salvo:2};
   ENEMY.mhow={name:'D-30 howitzer', hp:150, kmh:0, turn:0, trav:.8, dmg:0, pen:0, rld:6.5, range:0, r:17, color:'#56613f', coins:80, armor:[20,5,5], barL:1.7, barW:.15, static:true, pit:true, arty:true, salvo:3};
   ENEMY.spg={id:'e_2s1', name:'2S1 Gvozdika', hp:260, kmh:60, turn:1.6, trav:1.0, dmg:0, pen:0, rld:7, range:0, r:19, color:'#56613f', coins:120, armor:[20,15,10], barL:1.9, barW:.17, arty:true, salvo:3};
@@ -289,9 +307,9 @@ const GS0 = Math.min(1.5, Math.max(1, window.devicePixelRatio||1));   /* terrain
   ENEMY.cmd={id:'e_cmd', name:'BTR-50PU command post', hp:170, kmh:44, turn:2.0, trav:2.0, dmg:0, pen:0, rld:9, range:0, r:17, color:'#5a6444', coins:150, armor:[14,8,8], barL:.9, barW:.09, c2:true, sup:true, keep:0, xm:{k:'mast',hull:1,p:[-1.9,1.95]}};
   ENEMY.jam={id:'e_jam', name:'R-330 jamming station', hp:150, kmh:44, turn:2.0, trav:2.0, dmg:0, pen:0, rld:9, range:0, r:17, color:'#56613f', coins:150, armor:[14,8,8], barL:.9, barW:.09, jam:true, sup:true, keep:0, xm:{k:'mast',hull:1,p:[-1.9,1.95]}};
   ENEMY.spg.sup=true; ENEMY.spg.keep=800;
-  TANKS.find(t=>t.id==='leopard2').xm={k:'leo2',p:[0,0],gun:1};
+  TANKS.find(t=>t.id==='leopard2').xm={k:'leo2',p:[0,0],gun:1}; TANKS.find(t=>t.id==='leopard2a7').xm={k:'leo2',p:[0,0],gun:1,v:7};
   for (const t of TANKS) t.mark=M[t.id]; for (const k in ENEMY) ENEMY[k].mark=null; ENEMY.boss.isBoss=true; for (const k in ENEMY) ENEMY[k].id=ENEMY[k].id||'e_'+k;
-  for (const t of TANKS) if (t.id==='panther'||t.id==='jagdpanther') t.camo=true;  for (const t of TANKS) if (['kingtiger','leopard2','t90','pz4','stug','t72','armata','leclerc'].includes(t.id)) t.camo=true;
+  for (const t of TANKS) if (t.id==='panther'||t.id==='jagdpanther') t.camo=true;  for (const t of TANKS) if (['kingtiger','leopard2','leopard2a7','k2','t90','pz4','stug','t72','armata','leclerc'].includes(t.id)) t.camo=true;
   for (const k of ['bmp','t55','t72','t80','mboss','bunker','mbunker','shilka','t90','atgm','pak']) ENEMY[k].mark=null; ENEMY.t72.camo=ENEMY.mboss.camo=ENEMY.t90.camo=true; }
 let WW = 2400, WH = 1600, GS = GS0, WORLD = false;
 
@@ -313,7 +331,7 @@ function fixSave(){
   if (save.owned.is2){ delete save.owned.is2; save.coins += 5000; }
   save.owned.centurion = 1;
   if (!save.cw){ save.cw=1; if (save.arena) save.arena=Math.min(save.arena,5); if (Array.isArray(save.squad)) save.squad=save.squad.filter(id=>!gone[id]); }
-  if (Array.isArray(save.squad)) save.squad=save.squad.map(id=>TANKS.some(t=>t.id===id)?id:'');
+  if (Array.isArray(save.squad)) save.squad=save.squad.map(id=>TANKS.some(t=>t.id===id)||/^a_/.test(id)?id:'');
   if (!TANKS.some(t=>t.id===save.sel && save.owned[t.id])) save.sel = 'centurion';
 }
 fixSave();
@@ -1126,7 +1144,17 @@ const hullG=q=>{ const L=q.L/2, W=q.W/2, yi=W-q.tw-.05, yb=q.full?W-.03:yi, nose
     t3:{p:[[0,1.15],[.04,2.2],[.3,2.25],[.33,1.3],[1,1.3]],gc:.43,lf:.8,w:[6,.31,'f',2],tt:.9,t:[[1,0],[.97,.3],[.94,.5]]} });
   for (const [a,b] of [['e_tos','t72'],['e_sa6','e_shilka'],['e_cmd','e_btr50'],['e_jam','e_btr50'],['a_cmd','a_aav7'],['a_gepard','leopard1']]){ LOOK[a]=Object.assign({},LOOK[b],{nomg:true}); if (TURM[b]) TURM[a]=TURM[b]; GUNM[a]=GUNM[b]; DIM[a]=DIM[b]; HULLM[a]=HULLM[b]; TRK[a]=TRK[b]; COLDW[a]=b; }
   for (const a of ['e_tos','e_sa6','a_gepard']){ LOOK[a].tur='box'; LOOK[a].aamg=false; TURM[a]={o:[.8,.6, .6,.8, -.6,.8, -.8,.6], r:.1, d:'box', f:.8, mw:.3, mt:.1}; GUNM[a]={t:[[0,.04],[.3,.04]]}; DIM[a]=DIM[a].slice(); DIM[a][2]=-.3; }
-  for (const [a,b] of [['e_t62','t62'],['e_t54','e_t55'],['e_t64','e_t80'],['e_bmp1','e_bmp']]){ LOOK[a]=LOOK[b]; if (TURM[b]) TURM[a]=TURM[b]; GUNM[a]=GUNM[b]; DIM[a]=DIM[b]; HULLM[a]=HULLM[b]; TRK[a]=TRK[b]; COLDW[a]=b; }
+  D('amx30',{ look:{cf:.24,cr:.08,deck:'louvres',tur:'t90',modern:true,aamg:true},                    /* AMX-30B: low hull on five road wheels, a rounded cast turret, a long 105 with a sleeve and no fume extractor */
+    tur:{o:[1.3,.4, .95,.95, -.3,1.12, -1.3,.95, -1.6,.6], r:.34, d:'t90', f:1.3, mw:.42, mt:.3},
+    gun:{t:[[0,.12],[.5,.14],[4.7,.16]]}, dim:[6.59,3.1,9.48,.45,1],
+    hull:{L:6.59,W:3.1,tw:.57,nose:.4,bow:.7,gl:1.5,drv:.5,ed:2.5,nobox:true}, trk:{w:.57,p:.16,k:'pad2',n:'steel, rubber pads'},
+    t3:{p:[[0,.9],[.22,1.36],[.6,1.4],[.63,1.5],[1,1.5]],gc:.42,lf:.7,w:[5,.37,'r',5],tt:.9,t:[[1,0],[.95,.3],[.82,.6],[.58,.82]]} });
+  D('k2',{ look:{cf:.2,cr:.06,deck:'louvres',tur:'leo',skirts:true,hl:1.1,modern:true,evac:true,aamg:true},       /* K2: six road wheels under skirts, a wedge-fronted turret with a long caged bustle, the L/55 gun */
+    tur:{o:[2.2,.5, 1.4,1.45, -1.0,1.6, -2.5,1.6, -2.7,1.45], r:.06, d:'leo', f:2.2, mw:.4, mt:.35, bin:[-2.68,.58,1.55]},
+    gun:{t:[[0,.16],[.3,.16],[.32,.2],[5.4,.21]], e:[2.6,.75,.3], m:1}, dim:[7.5,3.6,10.8,.44,1],
+    hull:{L:7.5,W:3.6,tw:.6,nose:.35,bow:.7,gl:1.6,drv:.5,ed:2.8,sk:6,nobox:true}, trk:{w:.6,p:.17,k:'pad2',n:'double-pin, rubber pads'},
+    t3:{p:[[0,.88],[.22,1.45],[.6,1.5],[.63,1.62],[1,1.62]],gc:.45,lf:.75,w:[6,.36,'r',3],tt:1.0,t:[[.95,0],[1,.25],[1,.55],[.96,.78]]} });
+  for (const [a,b] of [['t64','e_t80'],['t10','e_t10'],['pt76','e_pt76'],['leopard2a7','leopard2'],['e_t62','t62'],['e_t54','e_t55'],['e_t64','e_t80'],['e_bmp1','e_bmp']]){ LOOK[a]=LOOK[b]; if (TURM[b]) TURM[a]=TURM[b]; GUNM[a]=GUNM[b]; DIM[a]=DIM[b]; HULLM[a]=HULLM[b]; TRK[a]=TRK[b]; COLDW[a]=b; }
   LOOK.e_t64=Object.assign({},LOOK.e_t80,{era:false}); GUNM.e_bmp1={t:[[0,.085],[1.5,.1]]}; DIM.e_bmp1=[6.74,2.94,-1.9,.52,1]; }
 LOOK.kv1={cf:.2, cr:.15, deck:'mesh', tur:'hex', nomg:true};
 LOOK.leclerc={cf:.2, cr:.06, deck:'louvres', tur:'leo', skirts:true, hl:1.1, modern:true, aamg:true};
@@ -1710,7 +1738,17 @@ const TS=1024, TILES=new Map(), TMARK=new Map(), TQ=new Map(); let TPX=576, TFR=
 const srand=()=>{ RS_=RS_+0x6D2B79F5|0; let t=Math.imul(RS_^RS_>>>15,1|RS_); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 const rseed=(a,b,c,d)=>{ let h=(M.seed|0)^Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(c|0,83492791)^Math.imul(d|0,40503); h=Math.imul(h^h>>>13,1274126177); RS_=h^h>>>16; };
 const POPF='saturate(1.5) brightness(1.14) contrast(1.05)';
-function drawBridge(x,b){ const T=TH, bx=b.cx-RWID-52, bw=RWID*2+104, by=b.y-40, bh=80;
+function drawBridge(x,b){ const T=TH, bx=b.cx-RWID-52, bw=RWID*2+104, by=b.y-40, bh=80, Q=roadLook();
+  if (Q.paved){                                                                                   /* a road deck: asphalt between concrete kerbs, lines carried across, a joint over each pier */
+    x.save(); x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=16; x.shadowOffsetX=8; x.shadowOffsetY=12; x.fillStyle=Q.asph; x.fillRect(bx,by,bw,bh); x.restore();
+    x.fillStyle=Q.asph2; x.globalAlpha=.22; x.fillRect(bx,by+18,bw,13); x.fillRect(bx,by+49,bw,13); x.globalAlpha=1;
+    for (let k=0;k<26;k++){ x.fillStyle=k%2?'rgba(0,0,0,.14)':'rgba(255,255,255,.05)'; x.fillRect(bx+rand(0,bw-30),by+rand(12,bh-16),rand(8,34),rand(1.5,4)); }
+    x.fillStyle=Q.con; x.fillRect(bx,by,bw,11); x.fillRect(bx,by+bh-11,bw,11); x.fillStyle='rgba(0,0,0,.4)'; x.fillRect(bx,by+10,bw,1.6); x.fillRect(bx,by+bh-11.6,bw,1.6);
+    x.fillStyle='rgba(0,0,0,.18)'; for (let px=bx+26;px<bx+bw;px+=26){ x.fillRect(px,by,1.2,11); x.fillRect(px,by+bh-11,1.2,11); }
+    x.fillStyle=Q.line; x.globalAlpha=.75; x.fillRect(bx,by+12.5,bw,2.6); x.fillRect(bx,by+bh-15.1,bw,2.6); for (let px=bx+6;px<bx+bw-10;px+=48) x.fillRect(px,by+bh/2-1.5,20,3); x.globalAlpha=1;
+    x.fillStyle='rgba(10,10,10,.7)'; for (const px of [bx+1,bx+bw-4,b.cx-RWID*.5-1.5,b.cx+RWID*.5-1.5]) x.fillRect(px,by+11,3,bh-22);
+    if (T.snow){ x.fillStyle='rgba(226,232,236,.6)'; x.fillRect(bx,by,bw,9); x.fillRect(bx,by+bh-9,bw,9); }
+    return; }
   x.save(); x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=16; x.shadowOffsetX=8; x.shadowOffsetY=12;
   x.fillStyle='#655540'; x.fillRect(bx,by,bw,bh); x.restore();
   for (let px=bx;px<bx+bw;px+=10){ x.fillStyle=shade('#75644b',rand(.88,1.1)); x.fillRect(px,by,10,bh); }
@@ -1720,16 +1758,32 @@ function drawBridge(x,b){ const T=TH, bx=b.cx-RWID-52, bw=RWID*2+104, by=b.y-40,
   x.fillStyle='#443828'; x.fillRect(bx,by,bw,7); x.fillRect(bx,by+bh-7,bw,7);
   x.fillStyle='#2c241b'; for (let px=bx+6;px<bx+bw;px+=34){ x.fillRect(px,by-3,8,13); x.fillRect(px,by+bh-10,8,13); }
   if (T.snow){ x.fillStyle='rgba(226,232,236,.6)'; x.fillRect(bx,by,bw,5); x.fillRect(bx,by+bh-5,bw,5); } }
-function paintRoads(x,hit){ const T=TH; x.lineCap='round'; x.lineJoin='round';
-  for (const r of M.roads){ if (hit && !hit(r.bb)) continue;
-    x.beginPath(); r(x);
-    x.globalAlpha=.3; x.strokeStyle=T.road[0]; x.lineWidth=96; x.stroke();
-    x.globalAlpha=.5; x.lineWidth=80; x.stroke();
-    x.globalAlpha=.7; x.strokeStyle=T.road[1]; x.lineWidth=60; x.stroke();
-    x.globalAlpha=.3; x.strokeStyle=shade(T.road[0],.6); x.lineWidth=38; x.stroke();
-    x.globalAlpha=.75; x.strokeStyle=T.road[1]; x.lineWidth=28; x.stroke();
-    x.globalAlpha=.25; x.strokeStyle=T.road[2]; x.lineWidth=16; x.stroke(); }
-  x.globalAlpha=1; }
+/* metalled roads where the country has them, dirt tracks in desert, jungle, snow and ash */
+function roadLook(){ const T=TH, paved=!{desert:1,jungle:1,winter:1,ash:1}[T.id], lc=c3(T.road[1]), k=clamp((lc[0]*.3+lc[1]*.59+lc[2]*.11)/.45,.5,1.12);
+  return {paved, k, asph:shade('#4b4c4e',k), asph2:shade('#626364',k), line:shade('#dcd8c4',clamp(k,.6,1)), con:shade('#9b9a93',k)}; }
+function paintRoads(x,hit){ const T=TH, Q=roadLook(); x.lineJoin='round';
+  M.roads.forEach((r,ri)=>{ if (hit && !hit(r.bb)) return;
+    const S=(col,w,a)=>{ x.globalAlpha=a; x.strokeStyle=col; x.lineWidth=w; x.stroke(); };
+    x.setLineDash([]); x.lineCap='round'; x.beginPath(); r(x);
+    S(T.road[0],100,.26); S(T.road[0],86,.42);                                                     /* worn verge */
+    if (Q.paved){ S(T.road[1],72,.9); S(shade(T.road[2],.92),66,.5);                               /* gravel shoulder */
+      x.lineCap='butt'; S(Q.asph,58,1); S(Q.line,56,.72); S(Q.asph,50,1);                           /* asphalt between two edge lines */
+      S(Q.asph2,42,.22); S(Q.asph,30,.6); S(Q.asph2,15,.2); S(Q.asph,5,.6);                         /* wheel paths polished paler */
+      x.setLineDash([20,28]); S(Q.line,3,.78); x.setLineDash([]); }
+    else { S(T.road[1],64,.88); x.lineCap='butt'; S(shade(T.road[0],.66),42,.55); S(T.road[1],27,.92); S(shade(T.road[0],.66),27,.12); S(T.tuft||T.road[0],8,.3); }      /* two ruts either side of a grown-over crown */
+    const P=r.P||(r.P=roadPts(r)), hs=i=>{ const v=Math.sin(ri*91.7+i*12.9898)*43758.5453; return v-Math.floor(v); };
+    for (let i=4;i<P.length-1;i+=4){ const p=P[i], h=hs(i); if (h>.6 || (hit && !hit([p[0]-40,p[1]-40,p[0]+40,p[1]+40]))) continue; if (onBridge(p[0],p[1])) continue;
+      const q=P[i+1], h2=hs(i+.37), h3=hs(i+.71), side=(h2<.5?-1:1)*(4+h3*17);
+      x.save(); x.translate(p[0],p[1]); x.rotate(Math.atan2(q[1]-p[1],q[0]-p[0])); x.globalAlpha=1;
+      if (Q.paved){
+        if (h<.2){ x.fillStyle=shade(Q.asph,.74); x.globalAlpha=.6; x.fillRect(-8-h3*14,side-5-h2*4,16+h3*28,10+h2*8); x.strokeStyle='rgba(0,0,0,.3)'; x.lineWidth=.8; x.strokeRect(-8-h3*14,side-5-h2*4,16+h3*28,10+h2*8); }                 /* a patch of newer tar */
+        else if (h<.42){ x.strokeStyle='rgba(12,12,12,.55)'; x.lineWidth=1.1; x.beginPath(); let cy=-27; x.moveTo((h2-.5)*10,cy); for (let j=1;j<=7;j++){ cy+=54/7*(h3<.5?1:.55); x.lineTo((hs(i+j*.11)-.5)*14,cy); } x.stroke(); }      /* a crack across the lane */
+        else if (h<.5){ x.fillStyle='rgba(10,10,12,.22)'; x.beginPath(); x.ellipse(0,side,9+h3*10,4+h2*4,0,0,TAU); x.fill(); }                                                 /* oil */
+        else { x.strokeStyle='rgba(8,8,8,.26)'; x.lineWidth=2.4; x.beginPath(); for (const o of [-4.5,4.5]){ x.moveTo(-26,side*.6+o); x.quadraticCurveTo(0,side*.6+o+(h2-.5)*9,28,side*.6+o+(h3-.5)*14); } x.stroke(); } }   /* tyre marks */
+      else { if (h<.3){ x.fillStyle=shade(T.road[0],.55); x.globalAlpha=.4; x.beginPath(); x.ellipse(0,(h2<.5?-1:1)*16.5,10+h3*12,4.5,0,0,TAU); x.fill(); }                    /* a wet hollow in a rut */
+        else { x.fillStyle=shade(T.road[2],1.1); x.globalAlpha=.7; for (let j=0;j<5;j++) x.fillRect((hs(i+j*.13)-.5)*40,(hs(i+j*.29)-.5)*52,1.6+h2*2,1.6+h3*2); } }               /* loose stones */
+      x.restore(); } });
+  x.globalAlpha=1; x.setLineDash([]); x.lineCap='round'; }
 function paintRiver(x,ya,yb,st){ const T=TH, riv=()=>{ x.beginPath(); for (let y=Math.floor(ya/st)*st;y<=yb+st;y+=st) x.lineTo(riverX(y),y); }; x.lineCap='butt'; x.lineJoin='round';
   riv(); x.globalAlpha=.5; x.strokeStyle=T.bank[0]; x.lineWidth=RWID*2+44; x.stroke(); x.globalAlpha=1;
   riv(); x.strokeStyle=T.bank[0]; x.lineWidth=RWID*2+26; x.stroke();
@@ -2012,16 +2066,25 @@ function shopHTML(){
 const SQMAX = 5, SQCOST = [0,1500,3500,6000,9000], SQUPCOST = [400,900,1600,2600,4000];
 const SQUP = {hp:['Armour plating','+12% hit points for every friendly tank, per level.'], gun:['Gunnery','+8% damage and penetration for every friendly tank, per level.'],
   rld:['Loading drill','Friendly tanks reload 7% faster, per level.'], eye:['Optics','Friendly tanks open fire from 8% further away, per level.']};
+/* support vehicles that can take a squad slot once bought */
+const SQUNIT = { a_m109:{S:SPG,cost:2500,cls:'Self-propelled howitzer',note:'Shells whatever your net can see, then moves'}, a_mlrs:{S:A_MLRS,cost:3000,cls:'Rocket artillery',note:'Rocket salvos; your R key calls its 12-rocket fire mission'},
+  a_gepard:{S:A_AA,cost:2200,cls:'Anti-aircraft tank',note:'Twin 35 mm guns that hunt helicopters'}, a_cmd:{S:A_CMD,cost:1800,cls:'Command vehicle',note:'A second radio station; support is ready sooner'},
+  a_aav7:{S:AMTRAK.modern,cost:1500,cls:'Amphibious carrier',note:'Swims rivers and fights with a machine gun and grenade launcher'} };
+const sqOK = id => !!id && ((save.owned[id] && TANKS.some(t=>t.id===id)) || (SQUNIT[id] && save.su && save.su[id]));
+save.su = save.su || {};
 save.c2 = save.c2 || {}; save.sq = clamp(save.sq|0, 1, SQMAX); save.squad = (save.squad||[]).slice(0,SQMAX); save.squp = save.squp || {};
-function squadSpec(id){ const U=save.squp, b=allySpec(id); return Object.assign({},b,{rld:b.rld*(1-.07*(U.rld|0)), range:b.range*(1+.08*(U.eye|0))}); }
+function squadSpec(id){ const U=save.squp, b=SQUNIT[id]?SQUNIT[id].S:allySpec(id); return Object.assign({},b,{rld:b.rld*(1-.07*(U.rld|0)), range:b.range*(1+.08*(U.eye|0))}); }
 function squadHTML(){
   let h='<div class="hint" style="font-size:14px;color:#c9cdb2">Friendly tanks that fight beside you in missions and the open world. Put a tank you own in each slot, or leave it on standard issue. A tank that is lost is replaced when the next reinforcements arrive. One extra standard-issue tank still joins from wave 5.</div><div class="upg">';
   { const n=save.sq, c=SQCOST[n]; let pips=''; for (let i=0;i<SQMAX;i++) pips+='<div class="'+(i<n?'on':'')+'"></div>';
     h+='<div class="u"><div class="row"><span>Squad slots</span><span class="val">'+n+' of '+SQMAX+'</span></div><div class="nx" style="text-align:left;min-height:36px">Each extra slot puts one more friendly tank on the field.</div><div class="pips">'+pips+'</div>'
       +(n>=SQMAX?'<button disabled>ALL SLOTS BOUGHT</button>':'<button data-sqslot="1" '+(save.coins<c?'disabled':'')+'>BUY SLOT '+(n+1)+' · '+c+'</button>')+'</div>'; }
-  for (let i=0;i<save.sq;i++){ const t=TANKS.find(t=>t.id===save.squad[i] && save.owned[t.id]);
-    h+='<div class="u"><div class="row"><span>Slot '+(i+1)+'</span><span class="val">'+(t?(t.cls||'TANK').toUpperCase():'STANDARD ISSUE')+'</span></div><div class="nx" style="text-align:left;min-height:36px"><b>'+(t?t.name:'M4 Sherman or Challenger 2')+'</b><br>'+(t?t.hp+' HP · '+(t.gunName||''):'issued to suit the mission')+'</div>'
+  for (let i=0;i<save.sq;i++){ const id=sqOK(save.squad[i])?save.squad[i]:'', u=SQUNIT[id], t=u?null:TANKS.find(t=>t.id===id);
+    h+='<div class="u"><div class="row"><span>Slot '+(i+1)+'</span><span class="val">'+(u?u.cls.toUpperCase():t?(t.cls||'TANK').toUpperCase():'STANDARD ISSUE')+'</span></div><div class="nx" style="text-align:left;min-height:36px"><b>'+(u?u.S.name:t?t.name:'Centurion or Challenger 2')+'</b><br>'+(u?u.S.hp+' HP · '+u.note:t?t.hp+' HP · '+(t.gunName||''):'issued to suit the mission')+'</div>'
       +'<div style="display:flex;gap:8px"><button data-sqp="'+i+',-1">◀ PREVIOUS</button><button data-sqp="'+i+',1">NEXT ▶</button></div></div>'; }
+  h+='</div><div class="hint" style="font-size:14px;color:#c9cdb2;margin-top:14px"><b style="color:#d9c66a">SUPPORT UNITS</b> — buy one and it joins the list each slot cycles through, alongside the tanks you own.</div><div class="upg">';
+  for (const k in SQUNIT){ const u=SQUNIT[k], own=save.su[k];
+    h+='<div class="u"><div class="row"><span>'+u.S.name+'</span><span class="val">'+u.cls+'</span></div><div class="nx" style="text-align:left;min-height:36px">'+u.S.hp+' HP · '+u.note+'</div>'+(own?'<button disabled>OWNED</button>':'<button data-su="'+k+'" '+(save.coins<u.cost?'disabled':'')+'>BUY · '+u.cost+'</button>')+'</div>'; }
   h+='</div><div class="hint" style="font-size:14px;color:#c9cdb2;margin-top:14px"><b style="color:#d9c66a">SQUAD UPGRADES</b> — bought once, they apply to every friendly tank, whichever slot it is in.</div><div class="upg">';
   for (const k in SQUP){ const lv=save.squp[k]|0, c=SQUPCOST[lv]; let pips=''; for (let i=0;i<5;i++) pips+='<div class="'+(i<lv?'on':'')+'"></div>';
     h+='<div class="u"><div class="row"><span>'+SQUP[k][0]+'</span><span class="val">LEVEL '+lv+' / 5</span></div><div class="nx" style="text-align:left;min-height:36px">'+SQUP[k][1]+'</div><div class="pips">'+pips+'</div>'
@@ -2115,8 +2178,9 @@ $('#detail').addEventListener('click', e=>{
   if (b.dataset.view){ gview=b.dataset.view; renderGarage(); return; }
   if (b.dataset.buy){ const id=b.dataset.buy, P=PARTS[id]; if (save.coins>=P.cost){ save.coins-=P.cost; save.parts[id]=1; if (save.equip.length<save.slots) save.equip.push(id); persist(); sfx(520,.15,'triangle',.06); renderGarage(); } return; }
   if (b.dataset.sqslot){ const c=SQCOST[save.sq]; if (save.sq<SQMAX && save.coins>=c){ save.coins-=c; save.sq++; persist(); sfx(520,.15,'triangle',.06); renderGarage(); } return; }
-  if (b.dataset.sqp){ const q=b.dataset.sqp.split(','), i=+q[0], L=[''].concat(TANKS.filter(t=>save.owned[t.id]).map(t=>t.id)), k=(Math.max(0,L.indexOf(save.squad[i]||''))+(+q[1])+L.length)%L.length;
+  if (b.dataset.sqp){ const q=b.dataset.sqp.split(','), i=+q[0], L=[''].concat(TANKS.filter(t=>save.owned[t.id]).map(t=>t.id),Object.keys(SQUNIT).filter(u=>save.su[u])), k=(Math.max(0,L.indexOf(save.squad[i]||''))+(+q[1])+L.length)%L.length;
     save.squad[i]=L[k]; persist(); sfx(520,.08,'triangle',.05); renderGarage(); return; }
+  if (b.dataset.su){ const k=b.dataset.su, u=SQUNIT[k]; if (u && !save.su[k] && save.coins>=u.cost){ save.coins-=u.cost; save.su[k]=1; persist(); sfx(520,.15,'triangle',.06); renderGarage(); } return; }
   if (b.dataset.c2){ const k=b.dataset.c2, lv=save.c2[k]|0, c=SQUPCOST[lv]; if (C2UP[k] && lv<5 && save.coins>=c){ save.coins-=c; save.c2[k]=lv+1; persist(); sfx(520,.15,'triangle',.06); renderGarage(); } return; }
   if (b.dataset.squp){ const k=b.dataset.squp, lv=save.squp[k]|0, c=SQUPCOST[lv]; if (SQUP[k] && lv<5 && save.coins>=c){ save.coins-=c; save.squp[k]=lv+1; persist(); sfx(520,.15,'triangle',.06); renderGarage(); } return; }
   if (b.dataset.slot){ const c=SLOTCOST[save.slots]; if (save.slots<SLOTMAX && save.coins>=c){ save.coins-=c; save.slots++; persist(); sfx(520,.15,'triangle',.06); renderGarage(); } return; }
@@ -2826,10 +2890,10 @@ function reinforce(start){
     return [p.x,p.y+70]; };
   let added=false;
   for (let i=0, U=save.squp, n=save.sq+(G.wave>=5?1:0); i<n; i++){ if (G.al.some(a=>a.slot===i)) continue;                 /* the player's squad, one tank a slot; an empty slot gets a standard-issue tank */
-    const pick=i<save.sq && save.squad[i] && save.owned[save.squad[i]] && TANKS.some(t=>t.id===save.squad[i]) ? save.squad[i] : (modern?(G.wave>=8?'leopard2':'challenger2'):(G.wave>=8?'m60':'centurion'));
+    const pick=i<save.sq && sqOK(save.squad[i]) ? save.squad[i] : (modern?(G.wave>=8?'leopard2':'challenger2'):(G.wave>=8?'m60':'centurion'));
     const q=spot(), a=mkTank(squadSpec(pick),0,q[0],q[1],p.hull,Math.floor(G.wave/2)); a.slot=i;
     a.hp=a.max=a.max*(1+.12*(U.hp|0)); a.dmg*=1+.08*(U.gun|0); a.pen*=1+.08*(U.gun|0);
-    a.fx=rand(-130,130); a.fy=rand(-130,130); G.al.push(a); added=true; }
+    a.fx=rand(-130,130); a.fy=rand(-130,130); if (a.T.sup){ a.fx=rand(-330,-210); a.fy=rand(-220,220); } G.al.push(a); added=true; }
   if (!start && !G.al.some(a=>a.T.apc)){                     /* an amtrak swims in with a fresh squad */
     const q=edgePoint(24), a=mkTank(AMTRAK[G.era],0,q[0],q[1],Math.atan2(p.y-q[1],p.x-q[0]),Math.floor(G.wave/2));
     a.fx=rand(-90,90); a.fy=rand(-90,90); G.al.push(a); added=true; }
@@ -4895,7 +4959,11 @@ function xmesh(S){ const k=S.xm.k+S.color, C=V3.xm||(V3.xm={}); if (C[k]) return
       Q([1.2,.04,zi],[1.2,.74,zi],[2.78,.52,zi],[2.78,.27,zi],sd); Q([2.78,.27,zi],[2.78,.52,zi],[2.78,.52,zt],[2.78,.27,zt],b); mb.c=null;
       B(-1.75,.28,g*1.7,-1.2,.56,g*1.84,dk); B(-.9,.1,g*1.7,.9,.66,g*1.74,sd); }
     B(1.2,.14,-.44,2.0,.64,.44,sd); mb.cylX(2.0,2.35,.39,0,.3,.22,12,sd);
-    B(.5,.74,.5,1.18,.97,1.1,sd); B(1.18,.78,.56,1.2,.93,1.04,dk); mb.cyl([-.3,.74,-.6],[-.3,1.02,-.6],.17,.17,10,sd); B(-.5,1.02,-.8,-.1,1.24,-.4,sd); B(-.1,1.06,-.75,-.08,1.2,-.45,dk); }
+    B(.5,.74,.5,1.18,.97,1.1,sd); B(1.18,.78,.56,1.2,.93,1.04,dk); mb.cyl([-.3,.74,-.6],[-.3,1.02,-.6],.17,.17,10,sd); B(-.5,1.02,-.8,-.1,1.24,-.4,sd); B(-.1,1.06,-.75,-.08,1.2,-.45,dk);
+    if (S.xm.v===7){ B(-.52,1.24,-.82,-.08,1.46,-.38,sd); B(-.08,1.28,-.76,-.06,1.42,-.44,dk);                    /* 2A7: taller commander's sight, a plate of roof armour, the cooling unit across the turret rear, aerials and a wind sensor */
+      B(-1.9,.74,-1.35,.35,.81,.35,sd); B(-3.0,.12,-1.2,-2.55,.66,1.2,sd); B(-3.02,.2,-1.0,-3.0,.58,-.1,dk); B(-3.02,.2,.1,-3.0,.58,1.0,dk);
+      for (const g of [-1,1]) mb.cyl([-2.3,.74,g*1.35],[-2.3,2.5,g*1.35],.03,.02,5,dk); mb.cyl([-1.6,.74,0],[-1.6,1.5,0],.04,.04,5,dk); B(-1.68,1.5,-.08,-1.52,1.6,.08,sd);
+      for (const g of [-1,1]) B(-.6,.12,g*1.74,.85,.62,g*1.8,sd); } }
   else if (S.xm.k==='tos'){ B(.9,-.5,-.7,2.3,0,.7,sd); B(0,0,-1.45,3.4,1.1,1.45,b); B(-.06,-.04,-1.5,.1,1.14,1.5,sd); B(3.3,-.04,-1.5,3.42,1.14,1.5,sd);
     for (let r=0;r<3;r++) for (let c=0;c<8;c++) mb.cylX(3.42,3.45,.2+r*.35,-1.19+c*.34,.14,.14,10,dk,dk); }
   else if (S.xm.k==='mlrs'){ B(.3,-.15,-1.0,2.4,.15,1.0,sd); B(0,.15,-1.42,4.0,1.3,1.42,b); B(-.05,.1,-1.46,.12,1.35,1.46,sd); B(1.9,.12,-1.45,2.05,1.33,1.45,sd); B(3.9,.1,-1.46,4.03,1.35,1.46,sd); B(3.95,.2,-.06,4.04,1.25,.06,sd);
@@ -4966,10 +5034,25 @@ function scene3(){
       V3.rippleT=c; } }
   /* rocks, bushes, hedges, logs and stumps standing where the ground picture shows them; bridge timbers and rails */
   { const mb=new MB(), bc=[c3(TH.bush[0]),c3(TH.bush[1]),c3(TH.bush[2])], wood=[.27,.21,.15,1], cut=[.56,.48,.34,1];
-    for (const b of M.bridges){ const bx=b.cx-RWID-52, bw=RWID*2+104, by=b.y-40, bh=80, pd=[.2,.165,.12,1], rl=[.3,.245,.175,1];
+    const paved=roadLook().paved, mc=new MB(), ms=new MB(), con=[.6,.59,.55,1], st=[.27,.33,.31,1];
+    for (const b of M.bridges){ const bx=b.cx-RWID-52, bw=RWID*2+104, by=b.y-40, bh=80, pd=[.2,.165,.12,1], rl=[.3,.245,.175,1], x1=bx+bw, z1=by+bh;
+      if (paved){                                                                                 /* a steel through-truss on concrete piers */
+        mc.box(bx,-3,by,x1,1,z1,con); for (const z of [by,z1-6]) mc.box(bx,1,z,x1,2.8,z+6,con);
+        mc.box(bx-6,-22,by-6,bx+8,1,z1+6,con); mc.box(x1-8,-22,by-6,x1+6,1,z1+6,con);                                       /* abutments */
+        for (const px of [b.cx-RWID*.5,b.cx+RWID*.5]){ mc.box(px-5,-28,by-2,px+5,-9,z1+2,con); mc.cyl([px,-28,by-2],[px,-9,by-2],5,5,8,con,con); mc.cyl([px,-28,z1+2],[px,-9,z1+2],5,5,8,con,con); mc.box(px-7,-10,by-5,px+7,-8,z1+5,con); }
+        for (const z of [by+10,by+bh/2,z1-10]) ms.box(bx,-8,z-1.6,x1,-3,z+1.6,st);                                             /* girders under the deck */
+        const H=34, n=8, pl=bw/n, yb=2.8, yt=yb+H;
+        for (const z of [by+3,z1-3]){ ms.box(bx,yb,z-1.5,x1,yb+2.4,z+1.5,st); ms.box(bx+pl,yt-2.4,z-1.5,x1-pl,yt,z+1.5,st);
+          ms.cyl([bx+.5,yb+1,z],[bx+pl,yt-1.2,z],1.7,1.7,4,st,st); ms.cyl([x1-.5,yb+1,z],[x1-pl,yt-1.2,z],1.7,1.7,4,st,st);
+          for (let i=1;i<n;i++){ const px=bx+i*pl; ms.box(px-1.1,yb+2.4,z-1.1,px+1.1,yt-2.4,z+1.1,st); }
+          for (let i=1;i<n-1;i++){ const a=bx+i*pl, c=a+pl, dn=i<n/2; ms.cyl([dn?a:c,yt-1.4,z],[dn?c:a,yb+1.4,z],.95,.95,4,st,st); } }
+        for (let i=1;i<n;i++){ const px=bx+i*pl; ms.box(px-1,yt-2.2,by+3,px+1,yt-.2,z1-3,st); }                                  /* beams across the top */
+        for (let i=1;i<n-1;i++){ const a=bx+i*pl, c=a+pl; ms.cyl([a,yt-1.2,i%2?by+3:z1-3],[c,yt-1.2,i%2?z1-3:by+3],.7,.7,4,st,st); }
+        continue; }
       mb.box(bx,-5,by,bx+bw,1,by+bh,pd);
       for (const z of [by+3,by+bh-3]){ for (let px=bx+10;px<bx+bw;px+=34) mb.box(px-2.6,-2,z-2.6,px+2.6,15.5,z+2.6,pd); mb.box(bx,12.2,z-1.3,bx+bw,14.4,z+1.3,rl); mb.box(bx,6.4,z-1,bx+bw,8,z+1,rl); }
       for (const px of [b.cx-RWID*.5,b.cx+RWID*.5]){ mb.box(px-6,-24,by+5,px+6,-4,by+bh-5,[.33,.32,.3,1]); mb.box(px-9,-9,by+2,px+9,-5,by+bh-2,pd); } }
+    if (V3.brC){ gl.deleteBuffer(V3.brC.b); gl.deleteBuffer(V3.brS.b); V3.brC=V3.brS=null; } if (paved && M.bridges.length){ V3.brC=mc.done(); V3.brS=ms.done(); }
     V3.deco=mb.done(); }
   /* grass and reeds: crossed blades, more of them where the map is greener */
   {
@@ -5031,7 +5114,7 @@ function draw3D(){
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
   gl.uniformMatrix4fv(U.uVP,false,VP); gl.uniform3f(U.uL,-.45,.8,-.4); gl.uniform3f(U.uEye,eye[0],eye[1],eye[2]); gl.uniform2f(U.uFogR,1000,3300); gl.uniform3f(U.uFog,sky[0],sky[1],sky[2]); gl.uniform1i(U.uS,0); gl.activeTexture(gl.TEXTURE0);
   sky3(eye,now); dm(V3.apron,m4.id,{flat:1,d:['concrete_floor_worn_001',1,1/120,.8,.5]}); const nearT=ground3d(eye,fwd,asp,high);
-  dm(V3.bm,m4.id,{tex:V3.at,d:['concrete_wall_003',2,1/70,.5,.55]}); if (V3.fc){ const fr=high?3400:6200; for (const c of V3.fc.values()) if ((c.x-eye[0])*(c.x-eye[0])+(c.y-eye[2])*(c.y-eye[2])<fr*fr) dm(c.m,m4.id,{tex:V3.ft,d:['concrete_wall_003',2,1/40,.45,.6]}); } dm(V3.hm,m4.id,{tex:V3.at,d:['corrugated_iron',2,1/30,.6,.7]}); dm(V3.deco,m4.id,{});
+  dm(V3.bm,m4.id,{tex:V3.at,d:['concrete_wall_003',2,1/70,.5,.55]}); if (V3.fc){ const fr=high?3400:6200; for (const c of V3.fc.values()) if ((c.x-eye[0])*(c.x-eye[0])+(c.y-eye[2])*(c.y-eye[2])<fr*fr) dm(c.m,m4.id,{tex:V3.ft,d:['concrete_wall_003',2,1/40,.45,.6]}); } dm(V3.hm,m4.id,{tex:V3.at,d:['corrugated_iron',2,1/30,.6,.7]}); dm(V3.deco,m4.id,{}); if (V3.brC){ dm(V3.brC,m4.id,{d:['concrete_wall_003',2,1/60,.55,.6]}); dm(V3.brS,m4.id,{d:['rusty_metal_02',2,1/24,.5,.7,null,null,.3]}); }
   { const bl=tex3(V3.bladeT); for (const t of nearT){ if (t.dm) dm(t.dm,m4.id,{d:V3.dRock}); if (t.bm) dm(t.bm,m4.id,{d:V3.dLeaf}); if (t.gr) dm(t.gr,m4.id,{tex:bl,cut:.4,unlit:true}); } }
   /* soft shadows under the vehicles, before anything stands on them */
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2,-3);
