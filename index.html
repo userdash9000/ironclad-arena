@@ -470,14 +470,31 @@ function sfx(f,d,type,v){
 
 /* ---------- sprites and tank drawing ---------- */
 /* a billowing puff built from many soft lobes, lit from the upper left */
+/* a billow of smoke or dust: clusters of small lumps, lit from the upper left and dark underneath, with a ragged edge */
 function mkPuff(r0,g0,b0,alpha){
-  const c=document.createElement('canvas'); c.width=c.height=96; const x=c.getContext('2d');
-  for (let i=0;i<30;i++){ const a=Math.random()*6.283, d=Math.random()*24, px=48+Math.cos(a)*d, py=48+Math.sin(a)*d, rr=10+Math.random()*12;
-    const k=1-((px-48)+(py-48))/90+(Math.random()-.5)*.25, q=v=>Math.max(0,Math.min(255,Math.round(v*k)));
-    const col=q(r0)+','+q(g0)+','+q(b0), gr=x.createRadialGradient(px,py,0,px,py,rr);
-    gr.addColorStop(0,'rgba('+col+','+alpha+')'); gr.addColorStop(.6,'rgba('+col+','+alpha*.45+')'); gr.addColorStop(1,'rgba('+col+',0)');
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), L=[];
+  for (let i=0;i<9;i++){ const a=Math.random()*6.283, d=Math.random()*30, cx=64+Math.cos(a)*d, cy=64+Math.sin(a)*d*.9, n=5+Math.random()*6|0, R=14+Math.random()*10;
+    for (let j=0;j<n;j++){ const b=Math.random()*6.283, e=Math.random()*R; L.push([cx+Math.cos(b)*e,cy+Math.sin(b)*e,7+Math.random()*11]); } }
+  L.sort((p,q)=>(q[0]+q[1])-(p[0]+p[1]));                                             /* lower right first, so the lit lumps lie on top */
+  for (const [px,py,rr] of L){ const k=clamp(1.05-((px-64)+(py-64)*1.3)/110+(Math.random()-.5)*.22,.42,1.5), q=v=>Math.max(0,Math.min(255,Math.round(v*k)));
+    const col=q(r0)+','+q(g0)+','+q(b0), gr=x.createRadialGradient(px-rr*.25,py-rr*.25,0,px,py,rr);
+    gr.addColorStop(0,'rgba('+col+','+Math.min(1,alpha*1.5)+')'); gr.addColorStop(.55,'rgba('+col+','+alpha*.8+')'); gr.addColorStop(1,'rgba('+col+',0)');
     x.fillStyle=gr; x.fillRect(px-rr,py-rr,rr*2,rr*2); }
-  return c;
+  x.globalCompositeOperation='destination-out';                                       /* bite pieces out of the rim and fade it to nothing */
+  for (let i=0;i<26;i++){ const a=Math.random()*6.283, d=46+Math.random()*16, rr=5+Math.random()*9, px=64+Math.cos(a)*d, py=64+Math.sin(a)*d, gr=x.createRadialGradient(px,py,0,px,py,rr); gr.addColorStop(0,'rgba(0,0,0,.8)'); gr.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=gr; x.fillRect(px-rr,py-rr,rr*2,rr*2); }
+  { const gr=x.createRadialGradient(64,64,40,64,64,64); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,1)'); x.fillStyle=gr; x.fillRect(0,0,128,128); }
+  x.globalCompositeOperation='source-over'; return c;
+}
+/* a ball of burning fuel: white-hot in the middle, orange lobes round it, red and sooty at the edge */
+function mkFire(){
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.globalCompositeOperation='lighter';
+  for (let i=0;i<70;i++){ const a=Math.random()*6.283, d=Math.pow(Math.random(),.7)*42, px=64+Math.cos(a)*d, py=64+Math.sin(a)*d, rr=8+Math.random()*15*(1-d/70), t=d/42;
+    const col=t<.3?'255,240,190':t<.62?'255,'+(150+Math.random()*50|0)+',50':'210,'+(60+Math.random()*40|0)+',16', gr=x.createRadialGradient(px,py,0,px,py,rr);
+    gr.addColorStop(0,'rgba('+col+','+(t<.3?.5:.34)+')'); gr.addColorStop(1,'rgba('+col+',0)'); x.fillStyle=gr; x.fillRect(px-rr,py-rr,rr*2,rr*2); }
+  x.globalCompositeOperation='source-atop';
+  for (let i=0;i<16;i++){ const a=Math.random()*6.283, d=30+Math.random()*24, rr=6+Math.random()*10, px=64+Math.cos(a)*d, py=64+Math.sin(a)*d, gr=x.createRadialGradient(px,py,0,px,py,rr); gr.addColorStop(0,'rgba(20,10,6,.55)'); gr.addColorStop(1,'rgba(20,10,6,0)'); x.fillStyle=gr; x.fillRect(px-rr,py-rr,rr*2,rr*2); }
+  x.globalCompositeOperation='destination-out'; { const gr=x.createRadialGradient(64,64,44,64,64,64); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,1)'); x.fillStyle=gr; x.fillRect(0,0,128,128); }
+  x.globalCompositeOperation='source-over'; return c;
 }
 function mkSprite(stops){
   const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
@@ -485,9 +502,10 @@ function mkSprite(stops){
   x.fillStyle=gr; x.fillRect(0,0,64,64); return c;
 }
 const SPR = {
-  smoke: [0,1,2].map(()=>mkPuff(58,56,52,.5)),
-  dust:  [0,1,2].map(()=>mkPuff(150,137,108,.3)),
-  fire:  mkSprite([[0,'rgba(255,240,200,1)'],[.2,'rgba(255,170,70,.8)'],[.5,'rgba(190,70,20,.35)'],[1,'rgba(90,20,0,0)']]),
+  smoke: [0,1,2].map(()=>mkPuff(120,116,110,.5)),
+  dust:  [0,1,2].map(()=>mkPuff(168,153,122,.32)),
+  fire:  mkFire(),
+  ring:  mkSprite([[0,'rgba(190,175,145,0)'],[.55,'rgba(190,175,145,0)'],[.8,'rgba(200,186,158,.55)'],[.92,'rgba(210,198,172,.3)'],[1,'rgba(210,198,172,0)']]),
   cloud: mkSprite([[0,'rgba(0,0,0,.6)'],[.55,'rgba(0,0,0,.32)'],[1,'rgba(0,0,0,0)']]),
   glow:  mkSprite([[0,'rgba(255,255,235,1)'],[.25,'rgba(255,212,115,.85)'],[.6,'rgba(255,120,30,.3)'],[1,'rgba(255,80,0,0)']])
 };
@@ -3009,7 +3027,9 @@ function smoke(x,y,n){
 function flash(x,y,R,life){ G.fx.push({flash:true,x,y,vx:0,vy:0,R,life:life||.12,max:life||.12}); }
 function fireball(x,y,R){
   G.fx.push({fire:true,x,y,vx:0,vy:0,R:R*.85,life:.5,max:.5});
-  for (let i=0;i<8;i++){ const l=rand(2.2,4); G.fx.push({smoke:true,x:x+rand(-R*.3,R*.3),y:y+rand(-R*.3,R*.3),vx:rand(-6,10)+8,vy:rand(-30,-8),life:l,max:l,r:rand(10,19)}); }
+  if (G.fx.length<440){ for (let i=0;i<5;i++){ const a=rand(0,TAU), l=rand(.5,.9); G.fx.push({fire:true,x:x+Math.cos(a)*R*.3,y:y+Math.sin(a)*R*.3,vx:Math.cos(a)*R*.5,vy:Math.sin(a)*R*.5,R:R*rand(.35,.6),life:l,max:l,up:rand(30,70)}); }      /* lobes of flame that roll upward and outward */
+    G.fx.push({ring:true,dust:true,x,y,R:R*2.4,life:.7,max:.7,col:'#c8ba9e'}); }                                                   /* dust thrown out along the ground */
+  for (let i=0;i<10;i++){ const l=rand(2.4,4.6); G.fx.push({smoke:true,hot:true,x:x+rand(-R*.3,R*.3),y:y+rand(-R*.3,R*.3),vx:rand(-6,10)+8,vy:rand(-30,-8),life:l,max:l,r:rand(10,19)}); }
   if (G.fx.length<420){
     for (let i=0;i<9;i++){ const a=rand(0,TAU), v=rand(40,110), l=rand(.7,1.3); G.fx.push({smoke:true,dust:true,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:l,max:l,r:rand(7,13)}); }
     for (let i=0;i<12;i++){ const a=rand(0,TAU), v=rand(120,340), l=rand(.35,.8); G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:l,max:l,col:i%3?'#1e1b17':'#4a4034',r:rand(1.5,3.5)}); }
@@ -5199,13 +5219,14 @@ function draw3D(){
     gl.bindBuffer(gl.ARRAY_BUFFER,V3.dyn); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW); dm({b:V3.dyn,n:a.length/12},m4.id,{tex:cv?tex3(cv):null,unlit:true}); };
   for (const f of G.fx){ const a=f.life/f.max;
     if (f.smoke){ if (f.v===undefined){ f.v=Math.random()*3|0; f.rot=rand(0,TAU); f.sp=rand(-.5,.5); }
-      const z=f.r*(7-a*3.4)*.5, al=Math.min(1,(1-a)*8)*Math.min(1,a*1.6)*(f.dust?.7:.85);
-      bb((f.dust?'d':'s')+f.v,f.x,HG(f.x,f.y)+(f.dust?5+z*.4:10+(1-a)*f.r*5+z*.4),f.y,z,[1,1,1,al],f.rot+f.sp*(1-a)*3); }
+      const z=f.r*(7-a*3.4)*.5, al=Math.min(1,(1-a)*8)*Math.min(1,a*1.6)*(f.dust?.7:.9), k=f.dust?1:f.hot?.22+.62*Math.min(1,(1-a)*1.6):.55+.4*(1-a), hs=HG(f.x,f.y)+(f.dust?5+z*.4:10+(1-a)*f.r*(f.hot?7:5)+z*.4);      /* smoke off a fire starts black and pales as it rises */
+      bb((f.dust?'d':'s')+f.v,f.x,hs,f.y,z,[k,k,k*1.02,al],f.rot+f.sp*(1-a)*3); if (f.hot && a>.86) bb('g',f.x,hs,f.y,z*.9,[1,.55,.25,(a-.86)*3]); }
+    else if (f.ring){ if (f.dust) dm(V3.quad,m4.at(f.x,HG(f.x,f.y)+2,f.y,0,f.R*(1.25-a)*1.7,1),{tex:tex3(SPR.ring),unlit:true,tint:[1,1,1,Math.min(1,a*1.6)*.7]}); }
     else if (f.flash){ bb('g',f.x,HG(f.x,f.y)+13,f.y,f.R*(1.3-a*.5),[1,1,1,a]); }
-    else if (f.fire){ const z=f.R*(1.6-a); bb('f',f.x,HG(f.x,f.y)+z*.7,f.y,z,[1,1,1,Math.min(1,a*1.3)]); if (a>.55) bb('g',f.x,HG(f.x,f.y)+z*.6,f.y,z*.8,[1,1,1,(a-.55)*2.2]); }
+    else if (f.fire){ if (f.rot===undefined) f.rot=rand(0,TAU); const z=f.R*(1.6-a), hf=HG(f.x,f.y)+z*.7+(f.up||0)*(1-a)*f.max; bb('f',f.x,hf,f.y,z,[1,1,1,Math.min(1,a*1.6)],f.rot+(1-a)*1.2); if (a>.55 && !f.up) bb('g',f.x,hf,f.y,z*.8,[1,1,1,(a-.55)*2.2]); }
     else if (f.glow){ bb('g',f.x,HG(f.x,f.y)+6+Math.sin(a*3.1)*18,f.y,(f.r*a+1.5)*2.5,[1,1,1,a]); }
     else if (f.tracer){ const h0=HG(f.x,f.y)+11, h1=HG(f.x2,f.y2)+9; line('t',f.x,h0,f.y,f.x2,h1,f.y2,.6,[1,.9,.62,a*.8]); }
-    else if (!f.ring && !f.text){ const c=c3(f.col||'#333333',.6); c[3]=Math.min(1,a*2); bb('p',f.x,HG(f.x,f.y)+2+Math.sin(a*3.1)*22,f.y,f.r*.6,c,f.r*9+a*7); } }
+    else if (!f.text){ const c=c3(f.col||'#333333',.6); c[3]=Math.min(1,a*2); bb('p',f.x,HG(f.x,f.y)+2+Math.sin(a*3.1)*22,f.y,f.r*.6,c,f.r*9+a*7); } }
   for (const w of G.wrecks) if (w.burn>0){ const z=w.r*1.6*rand(.85,1.1); bb('g',w.x,HG(w.x,w.y)+w.r*.9,w.y,z,[1,1,1,Math.min(1,w.burn/2)*.3]); }
   for (const b of G.bul){ const h=b.z!==undefined?b.z:HG(b.x,b.y)+(b.rocket?16:12), tl=b.rocket?.03:.05, col=b.side===0?[1,.92,.66,.9]:[1,.6,.4,.9];
     line('t',b.x,h,b.y,b.x-b.vx*tl,h-(b.vz||0)*tl,b.y-b.vy*tl,b.r*(b.rocket?.4:.7),col); bb('g',b.x,h,b.y,b.r*(b.rocket?6.5:4.5),[1,1,1,1]); }
