@@ -178,6 +178,7 @@
   <div class="box">
     <h2 id="oTitle">TANK DESTROYED</h2>
     <p id="oLine"></p>
+    <p id="oRep" style="font-size:13px;line-height:1.6;color:#c9cdb2"></p>
     <p>Enemies destroyed: <b id="oKills"></b></p>
     <p>Coins earned: <b id="oCoins"></b></p>
     <button class="big" id="oBtn">BACK TO GARAGE</button>
@@ -336,6 +337,15 @@ function fixSave(){
 }
 fixSave();
 function persist(){ try { localStorage.setItem('ironclad-save', JSON.stringify(save)); } catch(e){} }
+/* difficulty: how hard the enemy hits, how much punishment it takes, and what it pays */
+const DIFFS=[{n:'Recruit',dmg:.7,hp:.8,coin:.8},{n:'Regular',dmg:1,hp:1,coin:1},{n:'Veteran',dmg:1.3,hp:1.25,coin:1.3},{n:'Elite',dmg:1.6,hp:1.5,coin:1.6}];
+const diffK=()=>DIFFS[save.diff===undefined?1:clamp(save.diff|0,0,3)];
+/* the crew earns experience for every kill and win, and is promoted; each rank loads a little faster and lays the gun a little truer */
+const RANKS=[['Private',0],['Corporal',400],['Sergeant',1200],['Staff Sergeant',2800],['Lieutenant',5500],['Captain',9500],['Major',15000],['Colonel',23000]];
+const rankOf=xp=>{ let r=0; for (let i=0;i<RANKS.length;i++) if ((xp||0)>=RANKS[i][1]) r=i; return r; };
+function addXP(n){ const r0=rankOf(save.xp); save.xp=(save.xp||0)+Math.round(n); if (G) G.xp=(G.xp||0)+Math.round(n);
+  if (rankOf(save.xp)>r0 && G){ G.msg='CREW PROMOTED — '+RANKS[rankOf(save.xp)][0].toUpperCase(); G.msgT=3.5; sfx(660,.2,'triangle',.07); } }
+const MEDALS={marks:['Marksman','7 of every 10 shots hit',150],iron:['Iron Hide','lost under a quarter of your armour',200],ace:['Tank Ace','8 or more kills yourself',150],guard:['Guardian','no allied tank lost',100]};
 /* ---- named save slots, and saves as a file or as text ---- */
 const SLOTN=5;
 function slotsGet(){ try { const s=JSON.parse(localStorage.getItem('ironclad-slots')); if (Array.isArray(s)) return s; } catch(e){} return []; }
@@ -2176,7 +2186,11 @@ function renderGarage(){
     h += '<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="color:#c9cdb2;font-size:13px">MISSION</b>'
        + '<button class="tog" data-ms="-1" '+(cm<=1?'disabled':'')+'>◀</button><b style="color:#d9c66a;min-width:74px;text-align:center">'+cm+' of '+mx+'</b>'
        + '<button class="tog" data-ms="1" '+(cm>=mx?'disabled':'')+'>▶</button><span style="color:#c9cdb2;font-size:13px"><b style="color:#d9c66a">'+missionDef(cm).name+'</b> — '+missionDef(cm).brief+(missionDef(cm).boss?' <b style="color:#ff8a6c">Boss: '+BOSSN[missionDef(cm).boss]+'.</b>':'')+'</span><span style="flex-basis:100%;color:#8d917a;font-size:12px">'+(REWARD[cm]&&!save.owned[REWARD[cm]]&&cm>=mx?'<b style="color:#8fdc5a">Reward for winning: '+TANKS.find(q=>q.id===REWARD[cm]).name+'.</b> ':'')+'Win a mission to unlock the next. Earlier ones can be replayed. '
-       + (t.modern?'Modern tank selected: you will face modern enemies.':'Cold War tank selected: you will face Cold War enemies.')+'</span></div>'; }
+       + (t.modern?'Modern tank selected: you will face modern enemies.':'Cold War tank selected: you will face Cold War enemies.')+'</span>'
+       + '<span style="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px"><b style="color:#c9cdb2">DIFFICULTY</b>'+DIFFS.map((d,i)=>'<button class="tog'+(diffK()===d?' on':'')+'" data-df="'+i+'" title="enemy damage x'+d.dmg+', enemy toughness x'+d.hp+', coins x'+d.coin+'"'+'>'+d.n+'</button>').join('')
+       + '<span style="color:#8d917a;font-size:12px">coins and experience &times;'+diffK().coin+'</span></span>'
+       + (()=>{ const rk=rankOf(save.xp), nx=RANKS[rk+1], md=save.medals||{}, mc=Object.keys(MEDALS).map(k=>md[k]?MEDALS[k][0]+' &times;'+md[k]:'').filter(Boolean).join(' &middot; ');
+           return '<span style="flex-basis:100%;color:#8d917a;font-size:12px"><b style="color:#c9cdb2">CREW</b> <b style="color:#d9c66a">'+RANKS[rk][0]+'</b> &middot; '+(save.xp||0)+' experience'+(nx?' &middot; '+nx[0]+' at '+nx[1]:'')+' &middot; reload &minus;'+rk*2+'%, gun spread &minus;'+rk*3+'%'+(mc?' &middot; medals: '+mc:'')+'</span>'; })()+'</div>'; }
   h += '<div class="hint"><b style="color:#c9cdb2">Drive</b> W/S throttle · A/D turn the hull &nbsp; <b style="color:#c9cdb2">Aim</b> mouse, or ← → to traverse the turret &nbsp; <b style="color:#c9cdb2">Fire</b> click, Space, ↑, Shift or E<br>'
      + 'On a laptop touchpad, turn on auto-fire and auto-aim, or aim with the arrow keys: touchpads ignore taps while keys are held.<br>'
      + '<b style="color:#c9cdb2">Support</b> R rocket salvo · Q airstrike · G artillery, aimed where you are aiming &nbsp; F auto-fire · T auto-aim · P pause<br>Shells bounce off armor they cannot penetrate: hit sides and rear. The river can only be crossed at the bridges.<br><b style="color:#c9cdb2">To win</b> capture points A, B and C by holding them clear of enemies, then destroy the command bunker across the river. <br><b style="color:#c9cdb2">Earning coins</b> kills (more for rear hits, long shots and streaks) · supply crates · salvaging wrecks · income from held points · bonus contracts · finishing fast. Missions won: '+((save.mission||1)-1)+'</div></div>';
@@ -2207,6 +2221,7 @@ $('#detail').addEventListener('click', e=>{
   if (b.dataset.eq){ const id=b.dataset.eq, i=save.equip.indexOf(id); if (i>=0) save.equip.splice(i,1); else if (save.equip.length<save.slots) save.equip.push(id); persist(); sfx(520,.08,'triangle',.05); renderGarage(); return; }
   if (b.dataset.arena){ startBattle(+b.dataset.arena); return; }
   if (b.dataset.paint){ const c=PAINTS[+b.dataset.paint][1]; if (c) save.paint[t.id]=c; else delete save.paint[t.id]; t.color=c||t.color0; persist(); renderGarage(); return; }
+  if (b.dataset.df!==undefined){ save.diff=+b.dataset.df; persist(); sfx(520,.08,'triangle',.05); renderGarage(); return; }
   if (b.dataset.ms){ save.msel=clamp(curMission()+(+b.dataset.ms),1,save.mission||1); persist(); sfx(520,.08,'triangle',.05); renderGarage(); return; }
   if (b.dataset.map){ save.map=b.dataset.map; persist(); sfx(520,.08,'triangle',.05); renderGarage(); return; }
   if (b.dataset.up){
@@ -2525,6 +2540,7 @@ function startBattle(ar, world){
   ar = typeof ar==='number' ? ar : 0; WORLD = world===true; setWorld(WORLD,ar>0);
   const t = TANKS.find(t=>t.id===save.sel), s = stats(t);
   const eq=save.equip.filter(id=>save.parts[id]);
+  { const rk=rankOf(save.xp); s.rld*=1-.02*rk; s.dispK*=1-.03*rk; }
   if (eq.includes('loader')) s.rld*=.85;
   if (eq.includes('tracks')){ s.spd*=1.15; s.kmh*=1.15; s.turn*=1.1; }
   if (eq.includes('hull')) s.hp=Math.round(s.hp*1.2);
@@ -2896,8 +2912,15 @@ function showEnd(){
   const win=G.won;
   $('#oTitle').textContent = win ? 'VICTORY' : (G.failText||'TANK DESTROYED');
   $('#oTitle').style.color = win ? '#8fdc5a' : '#e2573d';
-  $('#oLine').innerHTML = G.world ? 'Free roam ended &middot; threat level <b>'+(1+(G.heat>>1))+'</b> &middot; your coins are kept' : G.arena ? G.endLine : win ? 'Mission <b>'+G.mission+'</b> complete &middot; victory bonus <b>+'+G.bonus+'</b><br><small>base reward +'+(150+100*G.mission)+(G.bonusText||'')+'</small>'
+  $('#oLine').innerHTML = G.world ? 'Free roam ended &middot; threat level <b>'+(1+(G.heat>>1))+'</b> &middot; your coins are kept' : G.arena ? G.endLine : win ? 'Mission <b>'+G.mission+'</b> complete &middot; victory bonus <b>+'+G.bonus+'</b><br><small>base reward +'+Math.round((150+100*G.mission)*diffK().coin)+(G.bonusText||'')+'</small>'
                               : 'Mission <b>'+G.mission+'</b> failed &middot; '+objectivesLeft()+' objective'+(objectivesLeft()===1?'':'s')+' left &middot; wave <b>'+G.wave+'</b>';
+  if (!G.repDone){ G.repDone=true; const sh=G.shots||0, acc=sh?Math.min(100,Math.round((G.hitsP||0)/sh*100)):0, got=[];
+    if (win && !G.arena && !G.world){ if (sh>=8 && acc>=70) got.push('marks'); if ((G.taken||0)<G.s.hp*.25) got.push('iron'); if ((G.pkills||0)>=8) got.push('ace'); if (!G.alLost && G.al.length) got.push('guard'); }
+    let h='Shots <b>'+sh+'</b> &middot; accuracy <b>'+acc+'%</b> &middot; your kills <b>'+(G.pkills||0)+'</b> &middot; damage taken <b>'+Math.round(G.taken||0)+'</b> &middot; time <b>'+Math.floor(G.time/60)+':'+String(Math.floor(G.time%60)).padStart(2,'0')+'</b>';
+    save.medals=save.medals||{};
+    for (const id of got){ const m=MEDALS[id], c=Math.round(m[2]*diffK().coin); save.medals[id]=(save.medals[id]||0)+1; G.earned+=c; save.coins+=c; addXP(60); h+='<br><b style="color:#ffd75a">&#9733; '+m[0]+'</b> <small>'+m[1]+'</small> <b>+'+c+'</b>'; }
+    h+='<br><small>Difficulty '+diffK().n+' &middot; crew: '+RANKS[rankOf(save.xp)][0]+' &middot; experience this battle +'+(G.xp||0)+'</small>';
+    $('#oRep').innerHTML=h; persist(); }
   $('#oKills').textContent=G.kills; $('#oCoins').textContent=G.earned;
   $('#over').classList.remove('hidden');
 }
@@ -3069,7 +3092,7 @@ function playerFire(){
   const p=G.p, s=G.s;
   const sid=G.ammo[G.shellI]||'ap', A=SHELLS[sid], uk=shK(sid);
   { const m=mWorld(), aimD=mouse.seen && !mouse.kb && !save.aim ? Math.hypot(m[0]-p.x,m[1]-p.y)-p.r*tankDim(G.t).bl : undefined;
-    shoot(p, G.t, p.tur+rand(-p.disp,p.disp)*s.dispK, s.dmg*A.dmg*uk, s.pen*A.pen*uk, 0, true, {aimD:aimD===undefined?undefined:Math.max(40,aimD), vk:A.v, soft:sid==='he'||sid==='heat'}); }
+    G.shots=(G.shots||0)+1; shoot(p, G.t, p.tur+rand(-p.disp,p.disp)*s.dispK, s.dmg*A.dmg*uk, s.pen*A.pen*uk, 0, true, {aimD:aimD===undefined?undefined:Math.max(40,aimD), vk:A.v, soft:sid==='he'||sid==='heat'}); }
   { const b=G.bul[G.bul.length-1]; b.col=A.col; if (A.boom){ b.boomR=A.boom; b.boomD=s.dmg*.45*uk; } if (A.burn) b.burn=true; }
   p.cd=s.rld*A.rld*(G.rapidT>0?.5:1); p.disp+=.035; p.v-=Math.min(40,s.dmg*.25);
   G.shake=Math.max(G.shake, s.dmg>120?7:3);
@@ -3110,7 +3133,7 @@ function impact(t, b){
   if (b.pl && t.hp>d) label(b.x,b.y-10,tag+'-'+Math.round(d),'#ffb080');
   else if (t===G.p && zone!=='hull' && zone!=='lower') label(t.x,t.y-26,tag.trim(),'#ff8a6a');
   G.hitInfo = b.pl ? {rear, far:Math.hypot(t.x-G.p.x,t.y-G.p.y)>560} : null;
-  damageTank(t,d,b.pl); G.hitInfo=null;
+  if (b.pl && !b.rocket && t.side===1) G.hitsP=(G.hitsP||0)+1; damageTank(t,d,b.pl); G.hitInfo=null;
   if (b.burn && t.side===1 && t.hp>0){ t.burnT=4; t.burnD=d*.13; label(t.x,t.y-t.r-12,'ON FIRE','#ff8a3c'); }
 }
 function damageTank(t,d,byPlayer){
@@ -3124,10 +3147,10 @@ function wreckFx(e,big){
 }
 function hurtEnemy(e,d,byPlayer){
   if (e.hp<=0) return;
-  e.hp-=d; e.hit=.08; e.guard=false;
+  e.hp-=d/diffK().hp; e.hit=.08; e.guard=false;
   if (e.hp<=0){
-    let c=Math.round(e.T.coins*(1+.05*(G.wave-1))*(byPlayer?1:.5)), tag='';
-    if (byPlayer){
+    let c=Math.round(e.T.coins*(1+.05*(G.wave-1))*(byPlayer?1:.5)*diffK().coin), tag='';
+    if (byPlayer){ G.pkills=(G.pkills||0)+1; addXP(e.T.coins*diffK().coin);
       const hi=G.hitInfo, base=c;
       if (hi && hi.rear){ c+=Math.round(base*.5); tag+=' REAR'; job('rear'); }
       if (hi && hi.far){ c+=Math.round(base*.3); tag+=' LONG SHOT'; job('long'); }
@@ -3147,12 +3170,12 @@ function hurtEnemy(e,d,byPlayer){
 function hurtAlly(a,d){
   if (a.hp<=0) return;
   a.hp-=d; a.hit=.08;
-  if (a.hp<=0){ wreckFx(a); label(a.x,a.y-a.r,'ALLY LOST','#ff8a6c'); }
+  if (a.hp<=0){ G.alLost=(G.alLost||0)+1; wreckFx(a); label(a.x,a.y-a.r,'ALLY LOST','#ff8a6c'); }
 }
 function hurtPlayer(d){
   const p=G.p; if (G.over) return;
   if (G.flareT>0 && Math.random()<.5){ label(p.x,p.y-p.r-8,'DECOYED','#7fd6ff'); return; }
-  d*=G.dmgK*(G.s.eraK||1); G.hurtAt=G.time;
+  d*=G.dmgK*(G.s.eraK||1)*diffK().dmg; G.hurtAt=G.time; G.taken=(G.taken||0)+d;
   p.hp-=d; p.hit=.1; G.shake=Math.max(G.shake,7); sfx(140,.15,'square',.06);
   label(p.x,p.y-p.r-8,'-'+Math.round(d),'#ff6a4c');
   if (p.hp<=0){
@@ -3437,7 +3460,7 @@ function update(dt){
     if (G.world) worldTick(dt);
     else if (!objectivesLeft()){
       if (G.arena){ G.won=true; G.overT=2.2; arenaWin(); persist(); G.msg='VICTORY'; G.msgT=3; return; }
-      G.won=true; G.overT=2.2; G.bonus=150+100*G.mission;
+      G.won=true; G.overT=2.2; G.bonus=Math.round((150+100*G.mission)*diffK().coin); addXP(200*diffK().coin);
       const fast=G.time<300?100:G.time<480?50:0, team=25*G.al.length; G.bonus+=fast+team;
       G.bonusText=(fast?' &middot; speed bonus +'+fast:'')+(team?' &middot; allies alive +'+team:'');
       G.earned+=G.bonus; save.coins+=G.bonus;
@@ -4014,7 +4037,7 @@ function drawHUD(){
   /* HUD */
   g.textAlign='left'; g.textBaseline='alphabetic';
   g.fillStyle='rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(16,14,270,84,8); g.fill();
-  g.fillStyle='#e8e6d8'; g.font='bold 15px Trebuchet MS,sans-serif'; g.fillText(G.t.name.toUpperCase(),28,35);
+  g.fillStyle='#e8e6d8'; g.font='bold 15px Trebuchet MS,sans-serif'; g.fillText(G.t.name.toUpperCase(),28,35); { g.save(); g.font='11px Trebuchet MS,sans-serif'; g.fillStyle='#d9c66a'; g.textAlign='center'; g.fillText(RANKS[rankOf(save.xp)][0].toUpperCase()+' · '+diffK().n.toUpperCase(),151,91); g.restore(); }
   g.textAlign='right'; g.fillText(Math.ceil(p.hp)+' / '+s.hp,274,35); g.textAlign='left';
   g.fillStyle='#22261a'; g.fillRect(28,43,246,13);
   const hf=p.hp/s.hp; g.fillStyle=hf>.5?'#8fdc5a':hf>.25?'#e8c33d':'#e2573d'; g.fillRect(28,43,246*hf,13);
