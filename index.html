@@ -289,6 +289,7 @@ const GS0 = Math.min(1.5, Math.max(1, window.devicePixelRatio||1));   /* terrain
   ENEMY.cmd={id:'e_cmd', name:'BTR-50PU command post', hp:170, kmh:44, turn:2.0, trav:2.0, dmg:0, pen:0, rld:9, range:0, r:17, color:'#5a6444', coins:150, armor:[14,8,8], barL:.9, barW:.09, c2:true, sup:true, keep:0, xm:{k:'mast',hull:1,p:[-1.9,1.95]}};
   ENEMY.jam={id:'e_jam', name:'R-330 jamming station', hp:150, kmh:44, turn:2.0, trav:2.0, dmg:0, pen:0, rld:9, range:0, r:17, color:'#56613f', coins:150, armor:[14,8,8], barL:.9, barW:.09, jam:true, sup:true, keep:0, xm:{k:'mast',hull:1,p:[-1.9,1.95]}};
   ENEMY.spg.sup=true; ENEMY.spg.keep=800;
+  TANKS.find(t=>t.id==='leopard2').xm={k:'leo2',p:[0,0],gun:1};
   for (const t of TANKS) t.mark=M[t.id]; for (const k in ENEMY) ENEMY[k].mark=null; ENEMY.boss.isBoss=true; for (const k in ENEMY) ENEMY[k].id=ENEMY[k].id||'e_'+k;
   for (const t of TANKS) if (t.id==='panther'||t.id==='jagdpanther') t.camo=true;  for (const t of TANKS) if (['kingtiger','leopard2','t90','pz4','stug','t72','armata','leclerc'].includes(t.id)) t.camo=true;
   for (const k of ['bmp','t55','t72','t80','mboss','bunker','mbunker','shilka','t90','atgm','pak']) ENEMY[k].mark=null; ENEMY.t72.camo=ENEMY.mboss.camo=ENEMY.t90.camo=true; }
@@ -642,7 +643,7 @@ const TURM = {
   kingtiger:  {o:[1.55,.42, .3,1.12, -1.4,1.08, -2.0,.75],        r:.06, d:'tiger2',  f:1.55, mw:.36, mt:.3, mk:'e', cu:[-.38,-.26,.17]},
   t90:        {o:[1.3,.5, .85,1.1, -.3,1.3, -1.15,1.05, -1.65,.55], r:.3,  d:'t90',     f:1.3,  mw:.4,  mt:.25},
   challenger2:{o:[1.6,.6, .7,1.35, -1.5,1.35, -2.55,1.2],          r:.08, d:'chally',  f:1.6,  mw:.45, mt:.3},
-  leopard2:   {o:[2.65,.28, 1.3,1.5, .75,1.7, -2.35,1.7, -2.55,1.5],            r:.06, d:'leo',     f:2.4,  mw:.3,  mt:.3},
+  leopard2:   {o:[2.65,.28, 1.3,1.5, .75,1.7, -2.35,1.7, -2.55,1.5], o3:[1.3,.6, 1.2,1.7, -2.35,1.7, -2.55,1.5], r:.06, d:'leo',     f:2.0,  mw:.3,  mt:.3},
   abrams:     {o:[2.0,.5, 1.45,1.6, -.5,1.72, -2.6,1.45, -3.0,1.2],r:.08, d:'abrams',  f:2.0,  mw:.5,  mt:.3},
   e_pz2:      {o:[1.0,.3, .55,.62, -.5,.66, -.78,.45],              r:.12, d:'small',   f:1.0,  mw:.3,  mt:.14},
   e_pz3:      {o:[1.1,.45, .5,.85, -.7,.9, -1.03,.6],              r:.08, d:'small3',  f:1.1,  mw:.5,  mt:.16, bin:[-1.03,.58,.5]},
@@ -4366,11 +4367,49 @@ function mkProps(){
 }
 /* trees for the current map, three shades each, one unit = the tree's radius */
 function mkTrees3(){
-  if (V3.trees) for (const m of V3.trees) gl.deleteBuffer(m.b);
+  if (V3.trees) for (const m of V3.trees){ gl.deleteBuffer(m.b); if (m.lo) gl.deleteBuffer(m.lo.b); }
   if (V3.treeT) for (const t of V3.treeT) gl.deleteTexture(t);
   const L=TH.leaf, n=L.length, snow=!!TH.snow, kind=TH.tree;
   /* each kind of tree is painted from the side — trunk, boughs and hundreds of leaf clumps lit from the upper left — and stood up on crossed planes */
+  /* broadleaf and pine: a sheet of three sprays of foliage and a strip of bark; the tree itself is a real trunk with boughs and dozens of these sprays hung on it */
+  const atlas=(x,R,rr,v)=>{ x.lineCap='round';
+    for (let k=0;k<3;k++){ const ox=(k%2)*256, oy=(k>>1)*256;
+      if (kind==='pine'){ const tw=(x0,y0,x1,y1,len,wd)=>{ x.strokeStyle='#3b2c1e'; x.lineWidth=wd; x.beginPath(); x.moveTo(x0,y0); x.lineTo(x1,y1); x.stroke(); const dx=x1-x0, dy=y1-y0, l=Math.hypot(dx,dy)||1, ux=dx/l, uy=dy/l;
+            for (let t=0;t<1;t+=3.2/l) for (const sgn of [-1,1]){ const px=x0+dx*t, py=y0+dy*t, a=rr(.5,1.0)*sgn, ll=len*(1-t*.45)*rr(.75,1.1), ex=px+(ux*Math.cos(a)-uy*Math.sin(a))*ll, ey=py+(ux*Math.sin(a)+uy*Math.cos(a))*ll;
+              const lit=clamp(.45-sgn*.22+rr(-.25,.25),0,.999); x.strokeStyle=snow && sgn<0 && R()<.45?'#e9eef1':L[Math.min(n-1,Math.floor(lit*n))]; x.lineWidth=rr(1.6,2.6); x.beginPath(); x.moveTo(px,py); x.lineTo(ex,ey); x.stroke(); } };
+        const y0=oy+118+rr(-8,8), y1=oy+150+rr(-10,14); tw(ox+6,y0,ox+244,y1,30,4);
+        for (let i=0;i<6;i++){ const t=.12+i*.14+rr(-.03,.03), px=ox+6+238*t, py=y0+(y1-y0)*t, sgn=i%2?1:-1, l2=rr(58,96)*(1-t*.35); tw(px,py,px+l2*.78,py+sgn*l2*.62,20,2.5); } }
+      else { const cx=ox+128, cy=oy+128, lv=[];
+        x.strokeStyle='#3a2b1d'; for (let i=0;i<6;i++){ const a=rr(0,TAU); x.lineWidth=rr(2,4); x.beginPath(); x.moveTo(cx,cy+10); x.quadraticCurveTo(cx+Math.cos(a)*40+rr(-18,18),cy+Math.sin(a)*40+rr(-18,18),cx+Math.cos(a)*92,cy+Math.sin(a)*84); x.stroke(); }
+        for (let i=0;i<70;i++){ const a=rr(0,TAU), d=Math.sqrt(R())*66; x.fillStyle=L[0]; x.globalAlpha=.9; x.beginPath(); x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,rr(7,13),0,TAU); x.fill(); } x.globalAlpha=1;
+        for (let i=0;i<460;i++){ const a=rr(0,TAU), d=Math.pow(R(),.62)*108*(1+.16*Math.sin(a*5+v*2+k)+.08*Math.sin(a*11+k)), px=cx+Math.cos(a)*d, py=cy+Math.sin(a)*d*.93; lv.push([px,py,rr(0,TAU),rr(7,12.5),clamp(.5-(px-cx)/300-(py-cy)/230+rr(-.24,.24),0,.999)]); }
+        lv.sort((p,q)=>p[4]-q[4]);
+        for (const f of lv){ x.save(); x.translate(f[0],f[1]); x.rotate(f[2]); x.fillStyle=snow && f[4]>.62 && R()<.4?'#e6ecef':L[Math.min(n-1,Math.floor(f[4]*n))]; x.beginPath(); x.moveTo(-f[3],0); x.quadraticCurveTo(0,-f[3]*.62,f[3],0); x.quadraticCurveTo(0,f[3]*.62,-f[3],0); x.fill();
+          x.strokeStyle=f[4]>.5?'rgba(255,255,220,.16)':'rgba(0,0,0,.2)'; x.lineWidth=1; x.beginPath(); x.moveTo(-f[3]*.8,0); x.lineTo(f[3]*.8,0); x.stroke(); x.restore(); } } }
+    const g=x.createLinearGradient(256,0,512,0); g.addColorStop(0,'#6a5138'); g.addColorStop(.45,'#4a3626'); g.addColorStop(1,'#2a1e14'); x.fillStyle=g; x.fillRect(256,256,256,256);          /* bark */
+    for (let i=0;i<150;i++){ const px=rr(258,510), py=rr(256,500), l=rr(14,70); x.strokeStyle=R()<.55?'rgba(0,0,0,.3)':'rgba(255,235,200,.1)'; x.lineWidth=rr(1,3.5); x.beginPath(); x.moveTo(px,py); x.quadraticCurveTo(px+rr(-5,5),py+l*.5,px+rr(-4,4),py+l); x.stroke(); }
+    if (kind!=='pine' && v===1){ x.fillStyle='rgba(225,225,215,.5)'; x.fillRect(256,256,256,256); for (let i=0;i<26;i++){ x.fillStyle='rgba(20,18,16,.75)'; x.fillRect(rr(258,490),rr(258,500),rr(8,30),rr(2,5)); } } };                /* one kind in three has pale birch bark */
+  const tree3=(mb,v,lo)=>{ let sd=v*4099+77; const R=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }, rr=(a,b)=>a+R()*(b-a), UVc=(k,u,w)=>[(k%2)*.5+.015+u*.47,(k>>1)*.5+.015+w*.47];
+    const limb=(p,q,r0,r1,ns,sh)=>{ let dx=q[0]-p[0], dy=q[1]-p[1], dz=q[2]-p[2]; const l=Math.hypot(dx,dy,dz)||1; dx/=l; dy/=l; dz/=l; let ax=dy>.9?1:-dz, ay=0, az=dy>.9?0:dx; const al=Math.hypot(ax,az)||1; ax/=al; az/=al; const bx=dy*az-dz*ay, by=dz*ax-dx*az, bz=dx*ay-dy*ax;
+      for (let i=0;i<ns;i++){ const a0=i/ns*TAU, a1=(i+1)/ns*TAU, N=a=>[ax*Math.cos(a)+bx*Math.sin(a),ay*Math.cos(a)+by*Math.sin(a),az*Math.cos(a)+bz*Math.sin(a)], n0=N(a0), n1=N(a1), P=(o,r,nn)=>[o[0]+nn[0]*r,o[1]+nn[1]*r,o[2]+nn[2]*r], c=[sh,sh,sh,1], u0=UVc(3,i/ns,0), u1=UVc(3,(i+1)/ns,0), u2=UVc(3,(i+1)/ns,Math.min(1,l*.5)), u3=UVc(3,i/ns,Math.min(1,l*.5));
+        const A=P(p,r0,n0), B=P(p,r0,n1), C=P(q,r1,n1), D=P(q,r1,n0); mb.v(A,n0,c,u0[0],u0[1]); mb.v(B,n1,c,u1[0],u1[1]); mb.v(C,n1,c,u2[0],u2[1]); mb.v(A,n0,c,u0[0],u0[1]); mb.v(C,n1,c,u2[0],u2[1]); mb.v(D,n0,c,u3[0],u3[1]); } };
+    const card=(A,B,C,D,nr,ca,cb,k)=>{ const a=UVc(k,0,0), b=UVc(k,0,1), c=UVc(k,1,1), d=UVc(k,1,0), c0=[ca,ca,ca,1], c1=[cb,cb,cb,1]; mb.v(A,nr,c0,a[0],a[1]); mb.v(B,nr,c0,b[0],b[1]); mb.v(C,nr,c1,c[0],c[1]); mb.v(A,nr,c0,a[0],a[1]); mb.v(C,nr,c1,c[0],c[1]); mb.v(D,nr,c1,d[0],d[1]); };
+    if (kind==='pine'){ const Ht=3.7; limb([0,-.1,0],[0,Ht*.55,0],.1,.06,6,.8); limb([0,Ht*.55,0],[0,Ht,0],.06,.012,5,.75);
+      const NT=lo?5:8; for (let k=0;k<NT;k++){ const f=k/(NT-1), y=.62+f*(Ht-.95), w=(1.32*(1-f*.84)+.14)*rr(.9,1.1)*(lo?1.12:1), nb=lo?3:k<5?5:4, a0=k*.83+v;
+        for (let i=0;i<nb;i++){ const a=a0+i/nb*TAU+rr(-.18,.18), dx=Math.cos(a), dz=Math.sin(a), tx=-dz, tz=dx, hw=w*.47, dr=w*rr(.2,.36), y0=y+rr(-.05,.05), nl=Math.hypot(dx*.55,.85,dz*.55), sh=.74+f*.3;
+          card([-tx*hw,y0+.04,-tz*hw],[tx*hw,y0+.04,tz*hw],[dx*w+tx*hw,y0-dr,dz*w+tz*hw],[dx*w-tx*hw,y0-dr,dz*w-tz*hw],[dx*.55/nl,.85/nl,dz*.55/nl],sh*.62,sh,(i+k)%3); } }
+      for (let i=0;i<3;i++){ const a=i/3*TAU+v, dx=Math.cos(a), dz=Math.sin(a), tx=-dz, tz=dx; card([-tx*.14,Ht-.42,-tz*.14],[tx*.14,Ht-.42,tz*.14],[dx*.16+tx*.14,Ht+.1,dz*.16+tz*.14],[dx*.16-tx*.14,Ht+.1,dz*.16-tz*.14],[dx*.5,.86,dz*.5],.9,1.05,i); } }
+    else { const lx=rr(-.12,.12), lz=rr(-.12,.12), th=v===1?1.55:1.2, tp=[lx,th,lz], bark=v===1?1:.82;
+      const lobes=v===2?[[lx-.5,2.0,lz+.15,1.0,.78,1.0],[lx+.55,2.45,lz-.2,.95,.8,.95]]:v===1?[[lx,2.55,lz,.95,1.15,.95]]:[[lx,2.25,lz,1.32,.95,1.32]];
+      limb([0,-.1,0],tp,.17,.105,8,bark);
+      if (!lo) for (const Lb of lobes) for (let i=0;i<(lobes.length>1?3:5);i++){ const a=rr(0,TAU), q=[Lb[0]+Math.cos(a)*Lb[3]*.55,Lb[1]+rr(-.25,.35)*Lb[4],Lb[2]+Math.sin(a)*Lb[5]*.55], m=[(tp[0]+q[0])/2+rr(-.08,.08),(tp[1]+q[1])/2-.1,(tp[2]+q[2])/2+rr(-.08,.08)]; limb(tp,m,.085,.055,5,bark*.9); limb(m,q,.055,.018,5,bark*.85); }
+      const NC=lo?(lobes.length>1?7:12):(lobes.length>1?20:34);
+      for (const Lb of lobes) for (let i=0;i<NC;i++){ const u=rr(-.45,1), a=rr(0,TAU), hr=Math.sqrt(1-u*u), dx=Math.cos(a)*hr, dy=u, dz=Math.sin(a)*hr, ds=.5+.5*Math.sqrt(R()), cx=Lb[0]+dx*Lb[3]*ds, cy=Lb[1]+dy*Lb[4]*ds, cz=Lb[2]+dz*Lb[5]*ds;
+        let nx=dx, ny=dy+.4, nz=dz; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl; let rx=nz, rz=-nx; const rl=Math.hypot(rx,rz); if (rl<.05){ rx=1; rz=0; } else { rx/=rl; rz/=rl; } let ux=ny*rz, uy=nz*rx-nx*rz, uz=-ny*rx;
+        const ro=rr(0,TAU), cr=Math.cos(ro), sr=Math.sin(ro), s2=rr(.5,.74)*(lo?1.7:1.14), ax=(rx*cr+ux*sr)*s2, ay=(uy*sr)*s2, az=(rz*cr+uz*sr)*s2, bx=(-rx*sr+ux*cr)*s2, by=(uy*cr)*s2, bz=(-rz*sr+uz*cr)*s2, sh=clamp(.64+.3*ds+.26*dy,.62,1.2);
+        card([cx-ax-bx,cy-ay-by,cz-az-bz],[cx-ax+bx,cy-ay+by,cz-az+bz],[cx+ax+bx,cy+ay+by,cz+az+bz],[cx+ax-bx,cy+ay-by,cz+az-bz],[nx,ny,nz],sh,sh,i%3); } } };
   const paint=v=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); let sd=v*7919+13; const R=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }, rr=(a,b)=>a+R()*(b-a);
+    if (kind!=='palm'){ c.width=c.height=512; atlas(x,R,rr,v); return c; }
     const bark=x.createLinearGradient(110,0,146,0); bark.addColorStop(0,'#5a4330'); bark.addColorStop(.5,'#3f2e20'); bark.addColorStop(1,'#241a12'); x.lineCap='round';
     if (kind==='pine'){
       x.fillStyle=bark; x.beginPath(); x.moveTo(121,256); x.lineTo(126,20); x.lineTo(130,20); x.lineTo(135,256); x.fill();
@@ -4405,9 +4444,9 @@ function mkTrees3(){
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); return t; });
   const top=[0,1,2].map(i=>TREES[i]?tex3(TREES[i]):null);
   V3.trees=[0,1,2].map(v=>{ const mb=new MB(), w=[1,1,1,1], dk=[.62,.62,.62,1], Wd=kind==='pine'?1.15:kind==='palm'?1.5:1.55, Ht=kind==='pine'?3.6:kind==='palm'?3.4:3.3;
-    for (let i=0;i<3;i++){ const a=i/3*Math.PI+v, cx=Math.cos(a)*Wd, cz=Math.sin(a)*Wd; mb.c=null;
+    if (kind!=='palm') tree3(mb,v,false); else for (let i=0;i<3;i++){ const a=i/3*Math.PI+v, cx=Math.cos(a)*Wd, cz=Math.sin(a)*Wd; mb.c=null;
       mb.v([-cx,0,-cz],[0,1,0],dk,0,1); mb.v([cx,0,cz],[0,1,0],dk,1,1); mb.v([cx,Ht,cz],[0,1,0],w,1,0); mb.v([-cx,0,-cz],[0,1,0],dk,0,1); mb.v([cx,Ht,cz],[0,1,0],w,1,0); mb.v([-cx,Ht,-cz],[0,1,0],w,0,0); }
-    const m=mb.done(); m.tex=V3.treeT[v];
+    const m=mb.done(); m.tex=V3.treeT[v]; if (kind!=='palm'){ const ml=new MB(); tree3(ml,v,true); m.lo=ml.done(); m.lo.tex=m.tex; }
     const tb=new MB(), y=kind==='pine'?1.3:kind==='palm'?Ht*.8:Ht*.6, r=kind==='pine'?1.0:1.35; tb.quad([-r,y,-r],[r,y,-r],[r,y,r],[-r,y,r],w,[0,1,0],[0,0,1,0,1,1,0,1]); m.top=tb.done(); m.topT=top[v];      /* the crown seen from above */
     return m; });
 }
@@ -4704,7 +4743,7 @@ function tank3(S,wreck){
   /* turret: walls from the traced outline, drawn in at the roof where the real one is; mantlet, stowage bin and cupola stand proud */
   const tm=new MB(), tx=new MB(), tY=prof(DM.off), UT=(x,z)=>[(x/1.7+1)/2,(z/1.7+1)/2], tp=S.casemate?null:(TM&&TM.d==='mg'?[[1,0],[1,.35]]:D.t||T3._d.t), tH=tp?tp[tp.length-1][1]*u:0;
   let ring=null, kD=1, dt=null, gx0=.3, gy=tH*.5;
-  if (TM){ const o=TM.o, r1=[]; for (let i=0;i<o.length;i+=2) r1.push([o[i]*u,o[i+1]*u]); ring=rnd3(r1.concat(r1.slice().reverse().map(q=>[q[0],-q[1]])),(TM.r||0)*u,3); dt=TM.d; kD=Math.max.apply(null,o.filter((v,i)=>i%2))*u/(TURW[dt]||.5); gx0=TM.f*u*.8; }
+  if (TM){ const o=TM.o3||TM.o, r1=[]; for (let i=0;i<o.length;i+=2) r1.push([o[i]*u,o[i+1]*u]); ring=rnd3(r1.concat(r1.slice().reverse().map(q=>[q[0],-q[1]])),(TM.r||0)*u,3); dt=TM.d; kD=Math.max.apply(null,o.filter((v,i)=>i%2))*u/(TURW[dt]||.5); gx0=TM.f*u*.8; }
   else if (!S.casemate){ ring=[]; for (let i=0;i<12;i++) ring.push([Math.cos(i/12*TAU)*.5*DM.ts-.08,Math.sin(i/12*TAU)*.48*DM.ts]); }
   if (ring){ const n=ring.length; let c0=0; for (const q of ring) c0+=q[0]; c0/=n;
     const R=tp.map(q=>ring.map(p=>[c0+(p[0]-c0)*q[0],p[1]*q[0],q[1]*u])); tm.c=tx.c=[c0,tH*.4,0];
@@ -4765,7 +4804,14 @@ function tankM(o){ const c=Math.cos(o.hull), s=Math.sin(o.hull), d=o.r*.9, r=o.r
 /* what sits on top of the support vehicles: rocket pods, missiles on their rails, radars, aerials. Sizes in metres. */
 function xmesh(S){ const k=S.xm.k+S.color, C=V3.xm||(V3.xm={}); if (C[k]) return C[k];
   const mb=new MB(), b=cm(c3(S.color),.74), sd=cm(b,.8), lt=cm(b,1.12), dk=[.06,.065,.07,1], st=[.2,.2,.2,1], B=(x0,y0,z0,x1,y1,z1,c)=>mb.box(Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1),Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1),c);
-  if (S.xm.k==='tos'){ B(.9,-.5,-.7,2.3,0,.7,sd); B(0,0,-1.45,3.4,1.1,1.45,b); B(-.06,-.04,-1.5,.1,1.14,1.5,sd); B(3.3,-.04,-1.5,3.42,1.14,1.5,sd);
+  if (S.xm.k==='leo2'){ const Q=(a,b,c,d,col)=>mb.quad(a,b,c,d,col);                            /* Leopard 2A5 onward: a pointed armour wedge either side of the gun, the gun cradle between them, and the two sight heads on the roof */
+    for (const g of [-1,1]){ const zi=g*.44, zo=g*1.7, zt=g*.74; mb.c=[1.9,.4,g*.9];
+      Q([1.2,.74,zi],[1.2,.74,zo],[2.78,.52,zt],[2.78,.52,zi],lt); Q([1.2,.04,zi],[1.2,.04,zo],[2.78,.27,zt],[2.78,.27,zi],sd); Q([1.2,.04,zo],[1.2,.74,zo],[2.78,.52,zt],[2.78,.27,zt],b);
+      Q([1.2,.04,zi],[1.2,.74,zi],[2.78,.52,zi],[2.78,.27,zi],sd); Q([2.78,.27,zi],[2.78,.52,zi],[2.78,.52,zt],[2.78,.27,zt],b); mb.c=null;
+      B(-1.75,.28,g*1.7,-1.2,.56,g*1.84,dk); B(-.9,.1,g*1.7,.9,.66,g*1.74,sd); }
+    B(1.2,.14,-.44,2.0,.64,.44,sd); mb.cylX(2.0,2.35,.39,0,.3,.22,12,sd);
+    B(.5,.74,.5,1.18,.97,1.1,sd); B(1.18,.78,.56,1.2,.93,1.04,dk); mb.cyl([-.3,.74,-.6],[-.3,1.02,-.6],.17,.17,10,sd); B(-.5,1.02,-.8,-.1,1.24,-.4,sd); B(-.1,1.06,-.75,-.08,1.2,-.45,dk); }
+  else if (S.xm.k==='tos'){ B(.9,-.5,-.7,2.3,0,.7,sd); B(0,0,-1.45,3.4,1.1,1.45,b); B(-.06,-.04,-1.5,.1,1.14,1.5,sd); B(3.3,-.04,-1.5,3.42,1.14,1.5,sd);
     for (let r=0;r<3;r++) for (let c=0;c<8;c++) mb.cylX(3.42,3.45,.2+r*.35,-1.19+c*.34,.14,.14,10,dk,dk); }
   else if (S.xm.k==='mlrs'){ B(.3,-.15,-1.0,2.4,.15,1.0,sd); B(0,.15,-1.42,4.0,1.3,1.42,b); B(-.05,.1,-1.46,.12,1.35,1.46,sd); B(1.9,.12,-1.45,2.05,1.33,1.45,sd); B(3.9,.1,-1.46,4.03,1.35,1.46,sd); B(3.95,.2,-.06,4.04,1.25,.06,sd);
     for (const pz of [-.72,.72]) for (let r=0;r<2;r++) for (let c=0;c<3;c++) mb.cylX(4.03,4.06,.47+r*.5,pz-.4+c*.4,.165,.165,12,dk,dk); }
@@ -4782,7 +4828,7 @@ function drawTank3(o,S,wreck,hit,recoil,M0){
   dm(T.hull,M,{add,d:dk}); dm(T.hullT,M,{tex:tex3(T.sp.hull),cut:.5,add});
   const a=o.tur-o.hull, c=Math.cos(a), s=Math.sin(a), TMx=m4.mul(M,new Float32Array([c,0,s,0, 0,1,0,0, -s,0,c,0, T.off,T.tY,T.offY,1]));
   const el=wreck?-.09:(o.el||0), ec=Math.cos(el), es=Math.sin(el), EM=new Float32Array([ec,es,0,0, -es,ec,0,0, 0,0,1,0, T.gx-(ec*T.gx-es*T.gy),T.gy-(es*T.gx+ec*T.gy),0,1]);      /* the gun pivots on its trunnions */
-  if (!S.xm || S.xm.hull || wreck) dm(T.gun,m4.mul(m4.mul(TMx,EM),m4.tr(-(recoil||0)*1.6,0,0)),{add,d:dk}); dm(T.tur,TMx,{add,d:wreck?V3.dRust2:dk}); dm(T.turT,TMx,{tex:tex3(T.sp.tur),cut:.5,add});
+  if (!S.xm || S.xm.hull || S.xm.gun || wreck) dm(T.gun,m4.mul(m4.mul(TMx,EM),m4.tr(-(recoil||0)*1.6,0,0)),{add,d:dk}); dm(T.tur,TMx,{add,d:wreck?V3.dRust2:dk}); dm(T.turT,TMx,{tex:tex3(T.sp.tur),cut:.5,add});
   if (S.xm && !wreck){ const X=S.xm, u=tankDim(S).u||.43, e2=X.el||0, c2=Math.cos(e2), s2=Math.sin(e2), q=X.p||[0,0];
     dm(xmesh(S),m4.mul(m4.mul(m4.mul(X.hull?M:TMx,m4.tr(q[0]*u,q[1]*u,0)),new Float32Array([c2,s2,0,0, -s2,c2,0,0, 0,0,1,0, 0,0,0,1])),m4.sc(u,u,u)),{add,d:dk}); }
 }
@@ -4915,9 +4961,9 @@ function draw3D(){
   { const ex=p.x-eye[0], ez=p.y-eye[2], el=ex*ex+ez*ez||1;
     for (const t of treesNear()){ if (!t.alive || !seen(t.x,t.y,t.r*2)) continue;
       const k=clamp(((t.x-eye[0])*ex+(t.y-eye[2])*ez)/el,0,1.15), d=Math.hypot(t.x-eye[0]-ex*k,t.y-eye[2]-ez*k);
-      const tm=V3.trees[t.v%3], TM=m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*(.92+(t.x*7%10)*.025)), dz=d<t.r*1.6 && (save.view|0)===0;
-      dm(tm,TM,{tex:tm.tex,cut:.5,dith:dz}); if (tm.topT && (save.view|0)===1) dm(tm.top,TM,{tex:tm.topT,cut:.5}); } }
-  for (const t of V3.back) if (seen(t.x,t.y,80)) dm(V3.trees[t.v%3],m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*.95),{tex:V3.trees[t.v%3].tex,cut:.5});
+      const tm0=V3.trees[t.v%3], tm=tm0.lo && (t.x-eye[0])*(t.x-eye[0])+(t.y-eye[2])*(t.y-eye[2])>420*420?tm0.lo:tm0, TM=m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*(.92+(t.x*7%10)*.025)), dz=d<t.r*1.6 && (save.view|0)===0;
+      dm(tm,TM,{tex:tm.tex,cut:.5,dith:dz}); if (tm0.topT && (save.view|0)===1) dm(tm0.top,TM,{tex:tm0.topT,cut:.5}); } }
+  for (const t of V3.back) if (seen(t.x,t.y,80)) dm(V3.trees[t.v%3].lo||V3.trees[t.v%3],m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*.95),{tex:V3.trees[t.v%3].tex,cut:.5});
   for (const q of V3.poles){ if (!seen(q.x,q.y,60)) continue;                                      /* a pole goes down when a vehicle drives through it */
     if (q.alive){ for (const o of tanks) if (!o.T.static && Math.abs(o.x-q.x)<o.r && Math.abs(o.y-q.y)<o.r){ q.alive=false; break; }
       if (!G.over && Math.abs(p.x-q.x)<p.r && Math.abs(p.y-q.y)<p.r) q.alive=false; }
