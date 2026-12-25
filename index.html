@@ -1531,6 +1531,18 @@ function drawBuilding(x,b,i){
       x.fillStyle='#1a1a18'; x.beginPath(); x.arc(cx+2,cy-2,1.3,0,TAU); x.fill(); }
     return;
   }
+  if (b.air){ b.k3=2; b.rh=b.h;
+    x.save(); x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=22; x.shadowOffsetX=14; x.shadowOffsetY=18; x.fillStyle='#3a3a34'; x.fillRect(b.x,b.y,b.w,b.h); x.restore();
+    if (b.w>60){                                                    /* hangar: a barrel roof of corrugated sheet, lit along its ridge, doors on the apron side */
+      const gr=x.createLinearGradient(0,b.y,0,b.y+b.h); gr.addColorStop(0,'#5d635c'); gr.addColorStop(.42,'#aab0a6'); gr.addColorStop(.55,'#b9beb3'); gr.addColorStop(1,'#565b55'); x.fillStyle=gr; x.fillRect(b.x,b.y,b.w,b.h);
+      x.strokeStyle='rgba(0,0,0,.2)'; x.lineWidth=1; x.beginPath(); for (let px=b.x+3;px<b.x+b.w;px+=4){ x.moveTo(px,b.y); x.lineTo(px,b.y+b.h); } x.stroke();
+      x.strokeStyle='rgba(0,0,0,.35)'; x.lineWidth=1.5; x.beginPath(); for (let px=b.x+28;px<b.x+b.w;px+=28){ x.moveTo(px,b.y); x.lineTo(px,b.y+b.h); } x.stroke();
+      for (let k=0;k<14;k++){ x.fillStyle='rgba(110,70,40,'+rand(.08,.2)+')'; x.fillRect(b.x+rand(0,b.w-6),b.y+rand(0,b.h-30),rand(2,5),rand(12,34)); }             /* rust streaks */
+      x.fillStyle='#2a2d2b'; x.fillRect(b.x,b.y+b.h*.2,5,b.h*.6); x.fillStyle='rgba(255,255,255,.25)'; x.fillRect(b.x+b.w*.5-8,b.y+b.h*.5-1,16,2); }
+    else {                                                          /* control tower: concrete shaft, glazed cab, railing */
+      x.fillStyle='#9a9a90'; x.fillRect(b.x,b.y,b.w,b.h); x.fillStyle='#35444c'; x.fillRect(b.x+4,b.y+4,b.w-8,b.h-8); x.fillStyle='rgba(150,200,225,.45)'; x.fillRect(b.x+4,b.y+4,b.w-8,6);
+      x.fillStyle='#c4c4ba'; x.fillRect(b.x+9,b.y+9,b.w-18,b.h-18); x.fillStyle='#d24a3a'; x.fillRect(b.x+b.w/2-2,b.y+b.h/2-2,4,4); x.strokeStyle='rgba(0,0,0,.5)'; x.lineWidth=1; x.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1); }
+    grain(x,b.x,b.y,b.w,b.h,.25); return; }
   for (let k=0;k<26;k++){ x.fillStyle=k%2?'#7b796d':'#57554c'; x.globalAlpha=.8;
     x.fillRect(b.x+rand(-12,b.w+12),b.y+rand(-12,b.h+12),rand(2,5),rand(2,5)); }
   x.globalAlpha=1;
@@ -1543,7 +1555,13 @@ function drawBuilding(x,b,i){
   const wg=x.createLinearGradient(0,fy,0,b.y+b.h); wg.addColorStop(0,shade(wall,.7)); wg.addColorStop(.3,wall); wg.addColorStop(1,shade(wall,.82));
   x.fillStyle=wg; x.fillRect(b.x,fy,b.w,hgt);
   if (kind===1){ x.strokeStyle='rgba(0,0,0,.18)'; x.lineWidth=1; x.beginPath(); for (let px=b.x+8;px<b.x+b.w;px+=8){ x.moveTo(px,fy); x.lineTo(px,b.y+b.h); } x.stroke(); }
-  if (kind===2){ x.fillStyle='#12120d'; x.fillRect(b.x+b.w*.28,fy+6,b.w*.44,4); }
+  if (kind===2 && b.hq){ x.fillStyle='#12120d'; x.fillRect(b.x+b.w*.28,fy+6,b.w*.44,4); }
+  else if (kind===2){                                                     /* works building: a band of steel-framed windows, a loading door, a stained plinth */
+    for (let px=b.x+7; px<b.x+b.w-17; px+=17){ if (Math.abs(px+5-(b.x+b.w/2))<13) continue;
+      x.fillStyle='#161b1f'; x.fillRect(px,fy+3,11,7); x.fillStyle='rgba(150,190,210,.3)'; x.fillRect(px,fy+3,5,3); x.fillStyle=rand(0,1)<.2?'rgba(230,200,120,.35)':'rgba(0,0,0,0)'; x.fillRect(px,fy+3,11,7);
+      x.strokeStyle=shade(wall,.5); x.lineWidth=.8; x.strokeRect(px-.4,fy+2.6,11.8,7.8); x.beginPath(); x.moveTo(px+5.5,fy+3); x.lineTo(px+5.5,fy+10); x.stroke(); }
+    x.fillStyle='#3c4347'; x.fillRect(b.x+b.w/2-9,fy+4,18,hgt-4); x.strokeStyle='rgba(0,0,0,.4)'; x.lineWidth=.8; x.beginPath(); for (let py=fy+6;py<fy+hgt;py+=2.5){ x.moveTo(b.x+b.w/2-9,py); x.lineTo(b.x+b.w/2+9,py); } x.stroke();
+    x.fillStyle='rgba(0,0,0,.22)'; x.fillRect(b.x,fy+hgt-3,b.w,3); }
   else {
     for (let px=b.x+14; px<b.x+b.w-24; px+=34){
       if (Math.abs(px+6-(b.x+b.w/2))<16) continue;
@@ -4271,17 +4289,39 @@ function bld3(){
     if (b.depot){ const y1=hi+15, c=[.3,.34,.24,1], uv=[U(x0),Vv(z0),U(x1),Vv(z0),U(x1),Vv(z1),U(x0),Vv(z1)];
       for (const q of [[x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]]) mb.quad([q[0],lo,q[1]],[q[2],lo,q[3]],[q[2],y1,q[3]],[q[0],y1,q[1]],c,null,[U(x0+20),Vv(z0+3),U(x0+20),Vv(z0+3),U(x0+20),Vv(z0+3),U(x0+20),Vv(z0+3)]);
       mb.quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],w,[0,1,0],uv); continue; }
-    const k=b.k3===undefined?2:b.k3, rh=b.rh||b.h, wy=b.y+rh, y1=hi+(b.hq?40:k===2?32:38)*(b.st===2?.55:1), v0=Vv(wy+1), v1=Vv(b.y+b.h-.5), ua=U(x0+.5), ub=U(x1-.5);
-    for (const q of [[x0,z1,x1,z1],[x1,z0,x0,z0],[x0,z0,x0,z1],[x1,z1,x1,z0]])
-      mb.quad([q[0],lo,q[1]],[q[2],lo,q[3]],[q[2],y1,q[3]],[q[0],y1,q[1]],w,null,[ua,v1,ub,v1,ub,v0,ua,v0]);
+    if (b.air){ const fall=b.st===2?.45:1, zc=(z0+z1)/2, xc=(x0+x1)/2, cq=(a,c,d,e,col,uv)=>mb.quad(a,c,d,e,col,null,[uv[0],uv[1],uv[0],uv[1],uv[0],uv[1],uv[0],uv[1]]);
+      const cbox=(a,b2,c,d,e,f,col,uv)=>{ mb.c=[(a+d)/2,(b2+e)/2,(c+f)/2]; cq([a,b2,c],[d,b2,c],[d,e,c],[a,e,c],col,uv); cq([a,b2,f],[d,b2,f],[d,e,f],[a,e,f],col,uv); cq([a,b2,c],[a,b2,f],[a,e,f],[a,e,c],col,uv); cq([d,b2,c],[d,b2,f],[d,e,f],[d,e,c],col,uv); mb.quad([a,e,c],[d,e,c],[d,e,f],[a,e,f],col,[0,1,0],[uv[0],uv[1],uv[0],uv[1],uv[0],uv[1],uv[0],uv[1]]); };
+      if (b.w>60){ const R=(z1-z0)/2, H=34*fall, base=hi+7, n=10, lit=[U(xc),Vv(zc)], P=t=>[zc-R*Math.cos(t),base+H*Math.sin(t)];          /* hangar: low side walls under a corrugated barrel vault */
+        for (const z of [z0,z1]){ mb.c=[xc,hi,zc]; mb.quad([x0,lo,z],[x1,lo,z],[x1,base,z],[x0,base,z],[.8,.8,.78,1],null,[U(x0),Vv(z0+2),U(x1),Vv(z0+2),U(x1),Vv(z0+8),U(x0),Vv(z0+8)]); }
+        for (let i=0;i<n;i++){ const a=P(i/n*Math.PI), c=P((i+1)/n*Math.PI), va=Vv(z0+(z1-z0)*i/n), vc=Vv(z0+(z1-z0)*(i+1)/n); mb.c=[xc,hi,zc];
+          mb.quad([x0,a[1],a[0]],[x1,a[1],a[0]],[x1,c[1],c[0]],[x0,c[1],c[0]],w,null,[U(x0+.5),va,U(x1-.5),va,U(x1-.5),vc,U(x0+.5),vc]);
+          for (const [xe,nx,col] of [[x0,-1,[.5,.52,.5,1]],[x1,1,[.62,.64,.62,1]]]){ mb.tri([xe,lo,zc],[xe,a[1],a[0]],[xe,c[1],c[0]],col,[nx,0,0],[lit[0],lit[1],lit[0],lit[1],lit[0],lit[1]]); mb.tri([xe,lo,a[0]],[xe,a[1],a[0]],[xe,lo,zc],col,[nx,0,0],[lit[0],lit[1],lit[0],lit[1],lit[0],lit[1]]); mb.tri([xe,lo,c[0]],[xe,c[1],c[0]],[xe,lo,zc],col,[nx,0,0],[lit[0],lit[1],lit[0],lit[1],lit[0],lit[1]]); } }
+        if (b.st!==2){ const dw=R*.62, dh=base+H*.62; mb.c=[x0+20,hi,zc]; cq([x0-.4,hi-1,zc-dw],[x0-.4,hi-1,zc+dw],[x0-.4,dh,zc+dw],[x0-.4,dh,zc-dw],[.07,.075,.08,1],lit);                 /* the open doorway, its leaves slid back either side */
+          for (const sd of [-1,1]) cq([x0-1.2,hi-1,zc+sd*dw],[x0-1.2,hi-1,zc+sd*(dw+R*.3)],[x0-1.2,dh,zc+sd*(dw+R*.3)],[x0-1.2,dh,zc+sd*dw],[.42,.47,.44,1],lit);
+          cbox(x0-1.6,dh,zc-dw-R*.32,x0-.2,dh+1.6,zc+dw+R*.32,[.3,.31,.3,1],lit); cbox(x1-18,base+H-1,zc-4,x1-10,base+H+3,zc+4,[.45,.46,.44,1],lit); } }
+      else { const top=hi+64*fall, lit=[U(x0+13),Vv(z0+13)], in0=7;                                                                                  /* control tower */
+        cbox(x0+in0,lo,z0+in0,x1-in0,top,z1-in0,[.62,.62,.58,1],lit);
+        if (b.st!==2){ cbox(x0-2,top,z0-2,x1+2,top+2,z1+2,[.5,.5,.47,1],lit); cbox(x0+1,top+2,z0+1,x1-1,top+13,z1-1,[.16,.3,.38,1],lit); for (const [px,pz] of [[x0+1,z0+1],[x1-2.5,z0+1],[x0+1,z1-2.5],[x1-2.5,z1-2.5]]) cbox(px,top+2,pz,px+1.5,top+13,pz+1.5,[.7,.7,.66,1],lit);
+          cbox(x0-3,top+13,z0-3,x1+3,top+15.5,z1+3,[.55,.55,.52,1],lit); cbox(xc-.5,top+15.5,zc-.5,xc+.5,top+34,zc+.5,[.75,.2,.16,1],lit); cbox(xc+6,top+15.5,zc+4,xc+12,top+19,zc+10,[.8,.8,.78,1],lit); } }
+      continue; }
+    const k=b.k3===undefined?2:b.k3, rh=b.rh||b.h, wy=b.y+rh, two=!b.hq && k!==2 && b.st!==2 && (b.id%3===0) && Math.min(b.w,rh)>44, y1=hi+(b.hq?40:k===2?32:38)*(b.st===2?.55:1)+(two?24:0), v0=Vv(wy+1), v1=Vv(b.y+b.h-.5), ua=U(x0+.5), ub=U(x1-.5), yw=two?y1-24:y1, vm=Vv(wy+1+(b.h-rh)*.72);
+    for (const q of [[x0,z1,x1,z1],[x1,z0,x0,z0],[x0,z0,x0,z1],[x1,z1,x1,z0]]){
+      mb.quad([q[0],lo,q[1]],[q[2],lo,q[3]],[q[2],yw,q[3]],[q[0],yw,q[1]],w,null,[ua,v1,ub,v1,ub,v0,ua,v0]);
+      if (two) mb.quad([q[0],yw,q[1]],[q[2],yw,q[3]],[q[2],y1,q[3]],[q[0],y1,q[1]],w,null,[ua,vm,ub,vm,ub,v0,ua,v0]); }                 /* an upper storey with its own row of windows */
     const ra=Vv(b.y+.5), rb=Vv(wy-.5), pc=[U(x0+4),Vv(wy+4.5)], pu=[pc[0],pc[1],pc[0],pc[1],pc[0],pc[1]];
     if (b.st===2){ const yy=hi+5; mb.quad([x0,yy,z0],[x1,yy,z0],[x1,yy,z1],[x0,yy,z1],w,[0,1,0],[ua,ra,ub,ra,ub,rb,ua,rb]); continue; }      /* roof fallen in: bare walls round a floor of rubble */
-    if (k===2) mb.quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],w,[0,1,0],[ua,ra,ub,ra,ub,rb,ua,rb]);
+    if (k===2){ mb.quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],w,[0,1,0],[ua,ra,ub,ra,ub,rb,ua,rb]);
+      if (!b.hq && b.w>50 && rh>50){ const pu=[U(x0+10),Vv(b.y+10)]; for (const [a,c,d,f] of [[x0,z0,x1,z0+2],[x0,z1-2,x1,z1],[x0,z0,x0+2,z1],[x1-2,z0,x1,z1]]) bxq(a,y1,c,d,y1+3,f,pu);
+        bxq(x0+b.w*.2,y1,z0+rh*.25,x0+b.w*.2+12,y1+7,z0+rh*.25+9,pu); bxq(x0+b.w*.62,y1,z0+rh*.55,x0+b.w*.62+8,y1+11,z0+rh*.55+8,pu); mb.c=[(x0+x1)/2,hi+10,(z0+z1)/2]; } }
     else if (b.w>=rh){ const zm=(z0+z1)/2, yr=y1+Math.min(18,b.h*.3), rm=(ra+rb)/2;
-      mb.quad([x0,y1,z0],[x1,y1,z0],[x1,yr,zm],[x0,yr,zm],w,null,[ua,ra,ub,ra,ub,rm,ua,rm]); mb.quad([x0,yr,zm],[x1,yr,zm],[x1,y1,z1],[x0,y1,z1],w,null,[ua,rm,ub,rm,ub,rb,ua,rb]);
+      { const e=3.5, dy=e*(yr-y1)/((z1-z0)/2), xa=x0-2.5, xb=x1+2.5, sf=[.45,.4,.36,1];
+        mb.quad([xa,y1-dy,z0-e],[xb,y1-dy,z0-e],[xb,yr,zm],[xa,yr,zm],w,null,[ua,ra,ub,ra,ub,rm,ua,rm]); mb.quad([xa,yr,zm],[xb,yr,zm],[xb,y1-dy,z1+e],[xa,y1-dy,z1+e],w,null,[ua,rm,ub,rm,ub,rb,ua,rb]);
+        mb.c=[(x0+x1)/2,y1+40,zm]; mb.quad([xa,y1-dy-.6,z0-e],[xb,y1-dy-.6,z0-e],[xb,y1-.2,z0],[xa,y1-.2,z0],sf,[0,-1,0],[ua,ra,ua,ra,ua,ra,ua,ra]); mb.quad([xa,y1-dy-.6,z1+e],[xb,y1-dy-.6,z1+e],[xb,y1-.2,z1],[xa,y1-.2,z1],sf,[0,-1,0],[ua,ra,ua,ra,ua,ra,ua,ra]); mb.c=[(x0+x1)/2,hi+10,(z0+z1)/2]; }
       mb.tri([x0,y1,z0],[x0,y1,z1],[x0,yr,zm],w,[-1,0,0],pu); mb.tri([x1,y1,z0],[x1,y1,z1],[x1,yr,zm],w,[1,0,0],pu); }
     else { const xm=(x0+x1)/2, yr=y1+Math.min(18,b.w*.3), um=(ua+ub)/2;
-      mb.quad([x0,y1,z0],[xm,yr,z0],[xm,yr,z1],[x0,y1,z1],w,null,[ua,ra,um,ra,um,rb,ua,rb]); mb.quad([xm,yr,z0],[x1,y1,z0],[x1,y1,z1],[xm,yr,z1],w,null,[um,ra,ub,ra,ub,rb,um,rb]);
+      { const e=3.5, dy=e*(yr-y1)/((x1-x0)/2), za=z0-2.5, zb=z1+2.5, sf=[.45,.4,.36,1];
+        mb.quad([x0-e,y1-dy,za],[xm,yr,za],[xm,yr,zb],[x0-e,y1-dy,zb],w,null,[ua,ra,um,ra,um,rb,ua,rb]); mb.quad([xm,yr,za],[x1+e,y1-dy,za],[x1+e,y1-dy,zb],[xm,yr,zb],w,null,[um,ra,ub,ra,ub,rb,um,rb]);
+        mb.c=[xm,y1+40,(z0+z1)/2]; mb.quad([x0-e,y1-dy-.6,za],[x0-e,y1-dy-.6,zb],[x0,y1-.2,zb],[x0,y1-.2,za],sf,[0,-1,0],[ua,ra,ua,ra,ua,ra,ua,ra]); mb.quad([x1+e,y1-dy-.6,za],[x1+e,y1-dy-.6,zb],[x1,y1-.2,zb],[x1,y1-.2,za],sf,[0,-1,0],[ua,ra,ua,ra,ua,ra,ua,ra]); mb.c=[(x0+x1)/2,hi+10,(z0+z1)/2]; }
       mb.tri([x0,y1,z0],[x1,y1,z0],[xm,yr,z0],w,[0,0,-1],pu); mb.tri([x0,y1,z1],[x1,y1,z1],[xm,yr,z1],w,[0,0,1],pu); }
     if (k!==2 && !b.hq){ const along=b.w>=rh, cx=along?x0+b.w*.28:(x0+x1)/2, cz=along?(z0+z1)/2:z0+b.h*.28, yr=y1+Math.min(18,(along?b.h:b.w)*.3); bxq(cx-5,yr-7,cz-5,cx+5,yr+11,cz+5,[U(cx),Vv(b.y+rh*.5)]); }      /* chimney */
   }
