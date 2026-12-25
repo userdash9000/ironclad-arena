@@ -227,9 +227,6 @@ const TANKS = [
   {id:'leopard2', name:'Leopard 2A6', nation:'Germany', year:2001, cls:'Main battle tank', gunName:'120 mm Rh-120 L/55', wt:62, cost:13000, modern:true,
    kmh:70, hp:560, armor:[290,100,60], dmg:160, pen:310, rld:2.0, turn:1.9, trav:2.2, size:23, color:'#4a5440', barL:2.75, barW:.2,
    desc:'Arrow-shaped add-on turret armor and the long L/55 gun, the hardest-hitting cannon in the arena, on a fast and agile hull.'},
-  {id:'merkava', name:'Merkava Mk 4', nation:'Israel', year:2004, cls:'Main battle tank', gunName:'120 mm MG253 smoothbore', wt:65, cost:14000, modern:true,
-   kmh:64, hp:640, armor:[320,110,70], dmg:160, pen:300, rld:2.0, turn:1.7, trav:2.1, size:24, color:'#8d8a78', barL:2.4, barW:.2,
-   desc:'The engine sits in front of the crew as extra protection, under a huge wedge-shaped turret of modular armour. Very hard to kill from the front.'},
   {id:'abrams', name:'M1A2 Abrams', nation:'USA', year:1992, cls:'Main battle tank', gunName:'120 mm M256 smoothbore', wt:63, cost:15000, modern:true,
    kmh:67, hp:600, armor:[310,100,60], dmg:160, pen:300, rld:1.9, turn:1.8, trav:2.4, size:23, color:'#a8997a', barL:2.6, barW:.2,
    desc:'A gas-turbine engine, depleted-uranium composite armor and one of the fastest turrets of the modern tanks. Long the top of the garage.'},
@@ -301,12 +298,13 @@ const turnTo = (a,b,m) => a+clamp(angDiff(a,b),-m,m);
 let save = {coins:0, owned:{}, up:{}, sel:'centurion', best:0, auto:false, aim:false};
 try { const s = JSON.parse(localStorage.getItem('ironclad-save')); if (s && s.owned) save = Object.assign(save, s); } catch(e){}
 function fixSave(){
-  const gone={'sherman':0,'stuart':250,'t34':400,'lvt':500,'cromwell':650,'pz4':700,'stug':800,'hellcat':900,'kv1':1100,'firefly':1300,'churchill':1500,'panther':1800,'su100':2200,'tiger':3000,'pershing':3600,'jagdpanther':5000,'kingtiger':7500};      /* the Second World War tanks were retired: whatever you had bought is refunded, and your starter's upgrades move to the new starter */
+  const gone={'sherman':0,'stuart':250,'t34':400,'lvt':500,'cromwell':650,'pz4':700,'stug':800,'hellcat':900,'kv1':1100,'firefly':1300,'churchill':1500,'panther':1800,'su100':2200,'tiger':3000,'pershing':3600,'jagdpanther':5000,'kingtiger':7500,'merkava':14000};      /* the Second World War tanks were retired: whatever you had bought is refunded, and your starter's upgrades move to the new starter */
   save.up=save.up||{}; if (save.up.sherman && !save.up.centurion) save.up.centurion=save.up.sherman;
   for (const id in gone){ if (save.owned[id]){ save.coins=(save.coins||0)+gone[id]; delete save.owned[id]; } delete save.up[id]; }
   if (save.owned.is2){ delete save.owned.is2; save.coins += 5000; }
   save.owned.centurion = 1;
   if (!save.cw){ save.cw=1; if (save.arena) save.arena=Math.min(save.arena,5); if (Array.isArray(save.squad)) save.squad=save.squad.filter(id=>!gone[id]); }
+  if (Array.isArray(save.squad)) save.squad=save.squad.map(id=>TANKS.some(t=>t.id===id)?id:'');
   if (!TANKS.some(t=>t.id===save.sel && save.owned[t.id])) save.sel = 'centurion';
 }
 fixSave();
@@ -3997,13 +3995,13 @@ function drawHUD(){
    ground draped over the hills, vehicles built up from their plan drawings, buildings, trees and effects, seen from a camera
    behind the player's tank. Labels, markers and the HUD are drawn over it on the 2D canvas. Axes: x east, y up, z south. */
 const glc=document.getElementById('gl');
-const V3={dMet:['metal_plate_02',2,1/1.1,.5,.7,null,null,.4],dRust:['rust_coarse_01',2,1/1.3,.85,.9],dRust2:['rusty_metal_02',2,1/1.0,.8,.8],dRustW:['rusty_metal_02',2,1/24,.8,.8],dAir:['metal_plate_02',2,1/.9,.3,.4,null,null,.5],dCon:['concrete_wall_003',2,1/1.2,.55,.6],ok:false,yaw:-Math.PI/2,aim:[0,0],eye:[0,0,0],tex:new Map(),tank:{},dirty:new Set(),HS:1,last:0,fail:0};
+const V3={dMet:['metal_plate_02',2,1/1.1,.5,.7,null,null,.4,1],dRust:['rust_coarse_01',2,1/1.3,.85,.9],dRust2:['rusty_metal_02',2,1/1.0,.8,.8],dRustW:['rusty_metal_02',2,1/24,.8,.8],dAir:['metal_plate_02',2,1/.9,.3,.4,null,null,.5],dCon:['concrete_wall_003',2,1/1.2,.55,.6],ok:false,yaw:-Math.PI/2,aim:[0,0],eye:[0,0,0],tex:new Map(),tank:{},dirty:new Set(),HS:1,last:0,fail:0};
 let gl=null;
 let R3=null;
 /* the 3D picture is drawn by three.js: the game still describes each frame as a list of shapes, and this hands that list to the engine with lights, shadows and fog */
 function mk3(r){
   const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(); cam.matrixAutoUpdate=false; cam.matrixWorldAutoUpdate=false;
-  scene.add(new T.HemisphereLight(new T.Color(.36,.40,.47),new T.Color(.318,.328,.3425),Math.PI));
+  scene.add(new T.HemisphereLight(new T.Color(.36,.40,.47),new T.Color(.45,.43,.37),Math.PI));
   const sun=new T.DirectionalLight(new T.Color(.84,.79,.68),Math.PI), SR=620; sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
   { const c=sun.shadow.camera; c.left=-SR; c.right=SR; c.top=SR; c.bottom=-SR; c.near=300; c.far=4200; c.updateProjectionMatrix(); sun.shadow.bias=-.0006; sun.shadow.normalBias=1.4; }
   scene.add(sun); scene.add(sun.target); scene.fog=new T.Fog(0,1000,3300);
@@ -4016,7 +4014,10 @@ function mk3(r){
     +' vec3 Nw=normalize(vec3((n1-0.75)*0.34,1.0,(n2-0.75)*0.34)); float fr=pow(1.0-max(dot(Nw,Vw),0.0),4.0); float sp=pow(max(dot(reflect(-Vw,Nw),uSun),0.0),220.0);\n'
     +' diffuseColor.rgb=mix(diffuseColor.rgb*0.82,uSky*1.04,clamp(0.12+fr*0.9,0.0,1.0))+vec3(1.0,0.94,0.8)*sp*1.5; diffuseColor.a=clamp(diffuseColor.a+0.16+fr*0.4,0.0,0.96); }\n';
   /* photo textures laid over the painted colours: mode 1 lies flat on the ground in world space, mode 2 wraps an object from three sides */
-  const DT='if (uDp.x>1.5){ vec3 w3=abs(vOn); w3=w3*w3; w3/=(w3.x+w3.y+w3.z+0.0001); vec3 q3=vOp*uDp.y; vec3 t3=texture2D(uD,q3.zy).rgb*w3.x+texture2D(uD,q3.xz).rgb*w3.y+texture2D(uD,q3.xy).rgb*w3.z; diffuseColor.rgb*=mix(vec3(1.0),dfn(t3,uDa),uDp.z); }\n'
+  const DT='if (uDp.x>1.5){ vec3 w3=abs(vOn); w3=w3*w3; w3/=(w3.x+w3.y+w3.z+0.0001); vec3 q3=vOp*uDp.y; vec3 t3=texture2D(uD,q3.zy).rgb*w3.x+texture2D(uD,q3.xz).rgb*w3.y+texture2D(uD,q3.xy).rgb*w3.z; diffuseColor.rgb*=mix(vec3(1.0),dfn(t3,uDa),uDp.z);\n'
+    +' if (uDa2.x>0.0 && uDa2.y<0.0){ float we=uDa2.x; vec3 Nq=normalize(vOn); float lowk=1.0-smoothstep(0.03,0.6,vOp.y), side=1.0-abs(Nq.y); float st=nn(vec2((vOp.x+vOp.z)*8.0,vOp.y*1.4)), bl=nn(vOp.xz*2.3+vOp.y*1.7), fine=nn(vOp.xz*13.0+vOp.y*9.0);\n'
+    +'  diffuseColor.rgb*=1.0-we*(0.26*lowk+0.2*side*smoothstep(0.5,0.85,st)+0.12*(bl-0.5));\n'
+    +'  float du=clamp(lowk*0.85+max(Nq.y,0.0)*(0.18+0.3*bl)*fine*1.6,0.0,0.9); diffuseColor.rgb=mix(diffuseColor.rgb,uDa3*(0.85+0.3*fine),we*du*0.62); } }\n'
     +'else if (uDp.x>0.5){ vec2 q2=vWp.xz*uDp.y; vec3 gq=mix(vec3(1.0),dfn(texture2D(uD,q2).rgb,uDa),uDp.z)*mix(vec3(1.0),dfn(texture2D(uD,q2*0.19+vec2(0.37,0.11)).rgb,uDa),uDp.z*0.45)*1.1;\n'
     +' vec3 rq=mix(vec3(1.0),dfn(texture2D(uD2,vWp.xz*0.012).rgb,uDa2),0.9), mq=mix(vec3(1.0),dfn(texture2D(uD3,vWp.xz*0.021).rgb,uDa3),0.9)*0.86;\n'           /* the ground mesh carries how much road and how much churned mud lies at each corner */
     +' gq=mix(gq,rq,clamp(vOn.x*1.5-0.25,0.0,1.0)); gq=mix(gq,mq,clamp(vOn.z,0.0,1.0)); diffuseColor.rgb*=gq; }\n';
@@ -4059,7 +4060,7 @@ function mk3(r){
     let p=pools.get(key); if (!p){ p={l:[],i:0}; pools.set(key,p); }
     const m=p.l[p.i]||(p.l[p.i]=mkMat(lit,{blend:S.blend,add:S.add,dt:S.dt,dw:S.dw,po:S.po,fog:S.fog})); p.i++;
     const t=o.tint, u=m.userData.u; m.map=o.tex||null; m.alphaTest=o.cut||0; if (t){ m.color.setRGB(t[0],t[1],t[2]); m.opacity=t[3]===undefined?1:t[3]; } else { m.color.setRGB(1,1,1); m.opacity=1; }
-    { const d=o.d, e=d?dtex(d[0]):null; if (e && e.ok){ u.uD.value=e.c; u.uDN.value=e.n; u.uDp.value.set(d[1],d[2],d[3],d[4]||0); u.uDa.value.set(e.avg[0],e.avg[1],e.avg[2]); let e2=d[5]?dtex(d[5]):e, e3=d[6]?dtex(d[6]):e; if (!e2.ok) e2=e; if (!e3.ok) e3=e; u.uD2.value=e2.c; u.uDa2.value.set(e2.avg[0],e2.avg[1],e2.avg[2]); u.uD3.value=e3.c; u.uDa3.value.set(e3.avg[0],e3.avg[1],e3.avg[2]); } else u.uDp.value.set(0,0,0,0); }
+    { const d=o.d, e=d?dtex(d[0]):null; if (e && e.ok){ u.uD.value=e.c; u.uDN.value=e.n; u.uDp.value.set(d[1],d[2],d[3],d[4]||0); u.uDa.value.set(e.avg[0],e.avg[1],e.avg[2]); let e2=d[5]?dtex(d[5]):e, e3=d[6]?dtex(d[6]):e; if (!e2.ok) e2=e; if (!e3.ok) e3=e; u.uD2.value=e2.c; u.uDa2.value.set(e2.avg[0],e2.avg[1],e2.avg[2]); u.uD3.value=e3.c; u.uDa3.value.set(e3.avg[0],e3.avg[1],e3.avg[2]); if (d[1]===2){ const w=d[8]||0, q=V3.dust||[.5,.44,.33]; u.uDa2.value.set(w,w?-1:1,0); if (w) u.uDa3.value.set(q[0],q[1],q[2]); } } else u.uDp.value.set(0,0,0,0); }
     u.uSp.value=(o.d && o.d[7])||0; u.uAdd.value=o.add||0; u.uUVT.value.set(o.us?o.us[0]:1,o.us?o.us[1]:1,o.off||0,o.offv||0); u.uFx.value.set(o.det?2:(o.unlit||o.add>.9)?0:1,o.dith?1:0,o.water?1:0,performance.now()/1000%1000);
     let it=meshes[n]; if (!it){ it=meshes[n]=new T.Mesh(g,m); it.matrixAutoUpdate=false; it.matrixWorldAutoUpdate=false; it.frustumCulled=false; scene.add(it); }
     n++; it.visible=true; it.geometry=g; it.material=m; it.matrix.fromArray(M||m4.id); it.matrixWorld.copy(it.matrix); it.renderOrder=n;
@@ -4117,6 +4118,7 @@ MB.prototype.nrm=function(a,b,d,mid){ const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-
   return n; };
 MB.prototype.quad=function(a,b,c,d,col,n,uv){ if (!n) n=this.nrm(a,b,d,[(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2]); uv=uv||[0,0,0,0,0,0,0,0];
   this.v(a,n,col,uv[0],uv[1]); this.v(b,n,col,uv[2],uv[3]); this.v(c,n,col,uv[4],uv[5]); this.v(a,n,col,uv[0],uv[1]); this.v(c,n,col,uv[4],uv[5]); this.v(d,n,col,uv[6],uv[7]); };
+MB.prototype.quadN=function(a,b,c,d,col,N){ this.v(a,N[0],col,0,0); this.v(b,N[1],col,0,0); this.v(c,N[2],col,0,0); this.v(a,N[0],col,0,0); this.v(c,N[2],col,0,0); this.v(d,N[3],col,0,0); };
 MB.prototype.box=function(x0,y0,z0,x1,y1,z1,col,top){ this.c=[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2];
   this.quad([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],col); this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],col);
   this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col); this.quad([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],col);
@@ -4125,8 +4127,8 @@ MB.prototype.prism=function(pts,y0,y1,col,cap){ let cx=0, cz=0; for (const q of 
   for (let i=0;i<pts.length;i++){ const a=pts[i], b=pts[(i+1)%pts.length]; this.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],col); }
   if (cap) for (let i=0;i<pts.length;i++){ const a=pts[i], b=pts[(i+1)%pts.length]; this.tri([cx,y1,cz],[a[0],y1,a[1]],[b[0],y1,b[1]],cap,[0,1,0]); }
   this.c=null; };
-MB.prototype.cylX=function(x0,x1,y,z,r0,r1,n,col,cap){ for (let i=0;i<n;i++){ const a=i/n*TAU, b=(i+1)/n*TAU, m=(a+b)/2, ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b);
-    this.quad([x0,y+sa*r0,z+ca*r0],[x1,y+sa*r1,z+ca*r1],[x1,y+sb*r1,z+cb*r1],[x0,y+sb*r0,z+cb*r0],col,[0,Math.sin(m),Math.cos(m)]);
+MB.prototype.cylX=function(x0,x1,y,z,r0,r1,n,col,cap){ if (n<12) n*=2; for (let i=0;i<n;i++){ const a=i/n*TAU, b=(i+1)/n*TAU, m=(a+b)/2, ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b);
+    this.quadN([x0,y+sa*r0,z+ca*r0],[x1,y+sa*r1,z+ca*r1],[x1,y+sb*r1,z+cb*r1],[x0,y+sb*r0,z+cb*r0],col,[[0,sa,ca],[0,sa,ca],[0,sb,cb],[0,sb,cb]]);
     if (cap) this.tri([x1,y,z],[x1,y+sa*r1,z+ca*r1],[x1,y+sb*r1,z+cb*r1],cap,[1,0,0]); } };
 MB.prototype.beam=function(p,q,t,col){ let dx=q[0]-p[0], dy=q[1]-p[1], dz=q[2]-p[2]; const l=Math.hypot(dx,dy,dz)||1; dx/=l; dy/=l; dz/=l;
   let ax,ay,az; if (Math.abs(dy)>.9){ ax=1; ay=0; az=0; } else { ax=-dz; ay=0; az=dx; } let k=Math.hypot(ax,ay,az); ax/=k; ay/=k; az/=k;
@@ -4138,7 +4140,8 @@ MB.prototype.lathe=function(pr,n,cols,ox,oz){ ox=ox||0; oz=oz||0; let ym=0; for 
   for (let j=0;j<pr.length-1;j++){ const A=pr[j], B=pr[j+1], col=cols[Math.min(j,cols.length-1)];
     for (let i=0;i<n;i++){ const a=i/n*TAU, b=(i+1)/n*TAU, ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b);
       const p0=[ox+ca*A[0],A[1],oz+sa*A[0]], p1=[ox+cb*A[0],A[1],oz+sb*A[0]], p2=[ox+cb*B[0],B[1],oz+sb*B[0]], p3=[ox+ca*B[0],B[1],oz+sa*B[0]];
-      if (A[0]<.001) this.tri(p0,p2,p3,col); else if (B[0]<.001) this.tri(p0,p1,p2,col); else this.quad(p0,p1,p2,p3,col); } }
+      if (A[0]<.001) this.tri(p0,p2,p3,col); else if (B[0]<.001) this.tri(p0,p1,p2,col); else { let nr=B[1]-A[1], ny=A[0]-B[0]; const nl=Math.hypot(nr,ny)||1; nr/=nl; ny/=nl; if (nr<-.001 || (Math.abs(nr)<.001 && ny<0 && j===0)){ nr=-nr; ny=-ny; }
+        const na=[ca*nr,ny,sa*nr], nb=[cb*nr,ny,sb*nr]; this.quadN(p0,p1,p2,p3,col,[na,nb,nb,na]); } } }
   this.c=null; };
 MB.prototype.done=function(){ return {b:R3.geo(new Float32Array(this.a)),n:this.a.length/12}; };
 
@@ -4332,6 +4335,7 @@ function ground3(){
   if (src.width>V3.maxT || src.height>V3.maxT){ const k=V3.maxT/Math.max(src.width,src.height), c=document.createElement('canvas'); c.width=Math.floor(src.width*k); c.height=Math.floor(src.height*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height); src=c; }
   V3.gt=texFrom(src); atlas3();
   V3.gd=[{winter:'snow_02',desert:'sand_01',jungle:'forrest_ground_01',factory:'gravelly_sand',ash:'gravelly_sand'}[TH.id]||'leafy_grass',1,1/64,.8,.55,{desert:1,jungle:1,winter:1,ash:1}[TH.id]?'brown_mud_dry':'asphalt_02','brown_mud_dry'];
+  { const q=c3(TH.dirt||TH.base), a=TEXD&&TEXD[V3.gd[0]]?TEXD[V3.gd[0]].avg:[.5,.45,.35]; V3.dust=TH.snow?[.62,.63,.64]:[q[0]*.5+a[0]*.5+.06,q[1]*.5+a[1]*.5+.05,q[2]*.5+a[2]*.5+.03]; }
   V3.bn=-1; mkTrees3();
   const sky={night:'#0c121b',ash:'#5a4a44',winter:'#c6d0d8',desert:'#d8c9a6',coast:'#a9cbe0',jungle:'#9fb8a8',factory:'#9a9d9c'}[TH.id]||'#a8c0d2'; V3.sky=c3(sky); scene3();
 }
@@ -4520,8 +4524,9 @@ MB.prototype.cyl=function(p,q,r0,r1,n,col,capQ,capP){ let dx=q[0]-p[0], dy=q[1]-
   let ax,ay,az; if (Math.abs(dy)>.9){ ax=1; ay=0; az=0; } else { ax=-dz; ay=0; az=dx; } const k=Math.hypot(ax,ay,az); ax/=k; ay/=k; az/=k;
   const bx=dy*az-dz*ay, by=dz*ax-dx*az, bz=dx*ay-dy*ax;
   const P=(o,r,a)=>{ const c=Math.cos(a)*r, s=Math.sin(a)*r; return [o[0]+ax*c+bx*s,o[1]+ay*c+by*s,o[2]+az*c+bz*s]; }, N=a=>{ const c=Math.cos(a), s=Math.sin(a); return [ax*c+bx*s,ay*c+by*s,az*c+bz*s]; };
+  if (n<12) n*=2;
   for (let i=0;i<n;i++){ const a=i/n*TAU, b=(i+1)/n*TAU;
-    this.quad(P(p,r0,a),P(q,r1,a),P(q,r1,b),P(p,r0,b),col,N((a+b)/2));
+    { const na=N(a), nb=N(b); this.quadN(P(p,r0,a),P(q,r1,a),P(q,r1,b),P(p,r0,b),col,[na,na,nb,nb]); }
     if (capQ) this.tri(q,P(q,r1,a),P(q,r1,b),capQ,[dx,dy,dz]);
     if (capP) this.tri(p,P(p,r0,a),P(p,r0,b),capP,[-dx,-dy,-dz]); } };
 function tread3(S,wreck){ const K=TRK[S.id]||{p:.15,k:'bar'}, key=K.k+(K.c?'c':'')+(wreck?'w':''), C=V3.treads||(V3.treads={}); if (C[key]) return C[key];
