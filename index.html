@@ -4279,7 +4279,7 @@ function mk3(r){
     +'  rc*=1.0-0.4*smoothstep(0.7,0.78,nn(vWp.xz*0.09+vWp.y*0.17))-0.25*smoothstep(0.74,0.8,nn(vWp.zx*0.31+vWp.y*0.4));\n'
     +'  diffuseColor.rgb=mix(diffuseColor.rgb,rc*vl*0.9,rk*0.92); }\n'
     /* sunlight focused by the ripples plays over the river bed, brightest in the shallows */
-    +' if (vWp.y<-5.2){ vec2 cp=vWp.xz*0.085; float tt=uFx.w, c1=nn(cp+vec2(tt*0.33,tt*0.21)+nn(cp*0.7-tt*0.2)*1.5), c2=nn(cp*1.7-vec2(tt*0.3,-tt*0.26)+c1*1.2);\n'
+    +' if (vWp.y<-5.2 && vOn.y>1.5){ vec2 cp=vWp.xz*0.085; float tt=uFx.w, c1=nn(cp+vec2(tt*0.33,tt*0.21)+nn(cp*0.7-tt*0.2)*1.5), c2=nn(cp*1.7-vec2(tt*0.3,-tt*0.26)+c1*1.2);\n'
     +'  float ca=pow(1.0-abs(c1-0.5)*2.0,5.0)*0.7+pow(1.0-abs(c2-0.5)*2.0,7.0)*0.6, dp=clamp((-5.0-vWp.y)/11.0,0.0,1.0);\n'
     +'  diffuseColor.rgb+=vec3(0.8,0.95,0.72)*ca*smoothstep(0.0,0.1,dp)*(1.0-dp*0.7)*0.5*dot(uSky,vec3(0.3333)); } }\n';
   /* vertices pushed about before they are drawn: grass and leaves lean with gusts that travel across the field, the river's surface rises and falls */
@@ -4698,8 +4698,8 @@ function mkTrees3(){
         for (let i=0;i<6;i++){ const t=.12+i*.14+rr(-.03,.03), px=ox+6+238*t, py=y0+(y1-y0)*t, sgn=i%2?1:-1, l2=rr(58,96)*(1-t*.35); tw(px,py,px+l2*.78,py+sgn*l2*.62,20,2.5); } }
       else { const cx=ox+128, cy=oy+128, lv=[];
         x.strokeStyle='#3a2b1d'; for (let i=0;i<6;i++){ const a=rr(0,TAU); x.lineWidth=rr(2,4); x.beginPath(); x.moveTo(cx,cy+10); x.quadraticCurveTo(cx+Math.cos(a)*40+rr(-18,18),cy+Math.sin(a)*40+rr(-18,18),cx+Math.cos(a)*92,cy+Math.sin(a)*84); x.stroke(); }
-        for (let i=0;i<70;i++){ const a=rr(0,TAU), d=Math.sqrt(R())*66; x.fillStyle=L[0]; x.globalAlpha=.9; x.beginPath(); x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,rr(7,13),0,TAU); x.fill(); } x.globalAlpha=1;
-        for (let i=0;i<460;i++){ const a=rr(0,TAU), d=Math.pow(R(),.62)*108*(1+.16*Math.sin(a*5+v*2+k)+.08*Math.sin(a*11+k)), px=cx+Math.cos(a)*d, py=cy+Math.sin(a)*d*.93; lv.push([px,py,rr(0,TAU),rr(7,12.5),clamp(.5-(px-cx)/300-(py-cy)/230+rr(-.24,.24),0,.999)]); }
+        for (let i=0;i<60;i++){ const a=rr(0,TAU), d=Math.sqrt(R())*58; x.fillStyle=L[0]; x.globalAlpha=.9; x.beginPath(); x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,rr(6,11),0,TAU); x.fill(); } x.globalAlpha=1;
+        for (let i=0;i<900;i++){ const a=rr(0,TAU), d=Math.pow(R(),.6)*110*(1+.2*Math.sin(a*5+v*2+k)+.1*Math.sin(a*11+k)), px=cx+Math.cos(a)*d, py=cy+Math.sin(a)*d*.93; lv.push([px,py,rr(0,TAU),rr(4.4,8),clamp(.5-(px-cx)/300-(py-cy)/230+rr(-.24,.24),0,.999)]); }
         lv.sort((p,q)=>p[4]-q[4]);
         for (const f of lv){ x.save(); x.translate(f[0],f[1]); x.rotate(f[2]); x.fillStyle=snow && f[4]>.62 && R()<.4?'#e6ecef':L[Math.min(n-1,Math.floor(f[4]*n))]; x.beginPath(); x.moveTo(-f[3],0); x.quadraticCurveTo(0,-f[3]*.62,f[3],0); x.quadraticCurveTo(0,f[3]*.62,-f[3],0); x.fill();
           x.strokeStyle=f[4]>.5?'rgba(255,255,220,.16)':'rgba(0,0,0,.2)'; x.lineWidth=1; x.beginPath(); x.moveTo(-f[3]*.8,0); x.lineTo(f[3]*.8,0); x.stroke(); x.restore(); } } }
@@ -4717,13 +4717,15 @@ function mkTrees3(){
           card([-tx*hw,y0+.04,-tz*hw],[tx*hw,y0+.04,tz*hw],[dx*w+tx*hw,y0-dr,dz*w+tz*hw],[dx*w-tx*hw,y0-dr,dz*w-tz*hw],[dx*.55/nl,.85/nl,dz*.55/nl],sh*.62,sh,(i+k)%3); } }
       for (let i=0;i<3;i++){ const a=i/3*TAU+v, dx=Math.cos(a), dz=Math.sin(a), tx=-dz, tz=dx; card([-tx*.14,Ht-.42,-tz*.14],[tx*.14,Ht-.42,tz*.14],[dx*.16+tx*.14,Ht+.1,dz*.16+tz*.14],[dx*.16-tx*.14,Ht+.1,dz*.16-tz*.14],[dx*.5,.86,dz*.5],.9,1.05,i); } }
     else { const lx=rr(-.12,.12), lz=rr(-.12,.12), th=v===1?1.55:1.2, tp=[lx,th,lz], bark=v===1?1:.82;
-      const lobes=v===2?[[lx-.5,2.0,lz+.15,1.0,.78,1.0],[lx+.55,2.45,lz-.2,.95,.8,.95]]:v===1?[[lx,2.55,lz,.95,1.15,.95]]:[[lx,2.25,lz,1.32,.95,1.32]];
-      limb([0,-.1,0],tp,.17,.105,8,bark);
-      if (!lo) for (const Lb of lobes) for (let i=0;i<(lobes.length>1?3:5);i++){ const a=rr(0,TAU), q=[Lb[0]+Math.cos(a)*Lb[3]*.55,Lb[1]+rr(-.25,.35)*Lb[4],Lb[2]+Math.sin(a)*Lb[5]*.55], m=[(tp[0]+q[0])/2+rr(-.08,.08),(tp[1]+q[1])/2-.1,(tp[2]+q[2])/2+rr(-.08,.08)]; limb(tp,m,.085,.055,5,bark*.9); limb(m,q,.055,.018,5,bark*.85); }
-      const NC=lo?(lobes.length>1?7:12):(lobes.length>1?20:34);
-      for (const Lb of lobes) for (let i=0;i<NC;i++){ const u=rr(-.45,1), a=rr(0,TAU), hr=Math.sqrt(1-u*u), dx=Math.cos(a)*hr, dy=u, dz=Math.sin(a)*hr, ds=.5+.5*Math.sqrt(R()), cx=Lb[0]+dx*Lb[3]*ds, cy=Lb[1]+dy*Lb[4]*ds, cz=Lb[2]+dz*Lb[5]*ds;
+      /* a crown is several masses of foliage, not one ball: a main one with smaller ones pushed out round it at different heights, some hanging low */
+      const lobes=v===2?[[lx-.5,2.0,lz+.15,.95,.74,.95],[lx+.55,2.5,lz-.2,.9,.78,.9],[lx+.1,3.0,lz+.3,.6,.55,.6],[lx-.2,1.65,lz-.6,.55,.45,.55]]:v===1?[[lx,2.25,lz,.74,.62,.74],[lx+.16,2.95,lz-.1,.64,.7,.64],[lx-.1,3.6,lz+.06,.44,.56,.44],[lx-.3,1.85,lz+.3,.45,.4,.45]]:[[lx,2.4,lz,1.12,.84,1.12]];
+      if (v===0) for (let i=0;i<4;i++){ const a=i/4*TAU+rr(-.5,.5), d=rr(.62,.86), r2=rr(.58,.76); lobes.push([lx+Math.cos(a)*d,rr(1.75,2.75),lz+Math.sin(a)*d,r2,r2*rr(.7,.85),r2]); }
+      { const mid=[lx*.45+rr(-.07,.07),th*.52,lz*.45+rr(-.07,.07)]; limb([0,-.15,0],[0,.3,0],.24,.165,8,bark*.92); limb([0,.3,0],mid,.165,.135,8,bark); limb(mid,tp,.14,.1,8,bark); }      /* the trunk flares at the root and is never quite straight */
+      if (!lo) for (const Lb of lobes) for (let i=0;i<(lobes.length>3?2:3);i++){ const a=rr(0,TAU), q=[Lb[0]+Math.cos(a)*Lb[3]*.55,Lb[1]+rr(-.25,.35)*Lb[4],Lb[2]+Math.sin(a)*Lb[5]*.55], m=[(tp[0]+q[0])/2+rr(-.08,.08),(tp[1]+q[1])/2-.1,(tp[2]+q[2])/2+rr(-.08,.08)]; limb(tp,m,.085,.055,5,bark*.9); limb(m,q,.055,.018,5,bark*.85); }
+      const NC=lo?5:17;
+      for (const Lb of lobes) for (let i=0, nc=Math.round(NC*Lb[3]*Lb[3]+(lo?2:4)), ck=clamp(Lb[3]/1.1,.64,1);i<nc;i++){ const u=rr(-.75,1), a=rr(0,TAU), hr=Math.sqrt(1-u*u), dx=Math.cos(a)*hr, dy=u, dz=Math.sin(a)*hr, ds=.5+.5*Math.sqrt(R()), cx=Lb[0]+dx*Lb[3]*ds, cy=Lb[1]+dy*Lb[4]*ds, cz=Lb[2]+dz*Lb[5]*ds;
         let nx=dx, ny=dy+.4, nz=dz; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl; let rx=nz, rz=-nx; const rl=Math.hypot(rx,rz); if (rl<.05){ rx=1; rz=0; } else { rx/=rl; rz/=rl; } let ux=ny*rz, uy=nz*rx-nx*rz, uz=-ny*rx;
-        const ro=rr(0,TAU), cr=Math.cos(ro), sr=Math.sin(ro), s2=rr(.5,.74)*(lo?1.7:1.14), ax=(rx*cr+ux*sr)*s2, ay=(uy*sr)*s2, az=(rz*cr+uz*sr)*s2, bx=(-rx*sr+ux*cr)*s2, by=(uy*cr)*s2, bz=(-rz*sr+uz*cr)*s2, sh=clamp(.64+.3*ds+.26*dy,.62,1.2);
+        const ro=rr(0,TAU), cr=Math.cos(ro), sr=Math.sin(ro), s2=rr(.5,.74)*(lo?1.7:1.14)*ck, ax=(rx*cr+ux*sr)*s2, ay=(uy*sr)*s2, az=(rz*cr+uz*sr)*s2, bx=(-rx*sr+ux*cr)*s2, by=(uy*cr)*s2, bz=(-rz*sr+uz*cr)*s2, sh=clamp(.64+.3*ds+.26*dy,.62,1.2);
         card([cx-ax-bx,cy-ay-by,cz-az-bz],[cx-ax+bx,cy-ay+by,cz-az+bz],[cx+ax+bx,cy+ay+by,cz+az+bz],[cx+ax-bx,cy+ay-by,cz+az-bz],[nx,ny,nz],sh,sh,i%3); } } };
   const paint=v=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); let sd=v*7919+13; const R=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }, rr=(a,b)=>a+R()*(b-a);
     if (kind!=='palm'){ c.width=c.height=512; atlas(x,R,rr,v); return c; }
@@ -4789,7 +4791,7 @@ function mkChunk(tx,ty){ const st=CRT.has(tx+ty*4096)?16:32, x0=tx*TS, y0=ty*TS,
   for (let j=0;j<N;j++) for (let i=0;i<N;i++){ const q=(j+1)*(N+2)+i+1, h=H[q], gx=(H[q+1]-H[q-1])/(2*st), gz=(H[q+N+2]-H[q-N-2])/(2*st), l=Math.hypot(gx,1,gz), sun=(.45*gx+.8+.4*gz)/l/.8, sl=clamp((Math.hypot(gx,gz)-.16)*2.6,0,1), cv=clamp(((H[q+1]+H[q-1]+H[q+N+2]+H[q-N-2])/4-h)*.22,-.16,.2);
     let k=clamp(.5+.5*sun,.55,1.22)-cv*.75, r=k, g2=k, b2=k; if (!sn){ r*=1+sl*.06+Math.max(0,-cv)*.25; g2*=1-sl*.03+Math.max(0,cv)*.1; b2*=1-sl*.1-Math.max(0,-cv)*.2; }
     C.push([r,g2,b2,1-.9*clamp(sl*1.25+Math.max(0,(h-330)/300)*.4,0,1)]);
-    { const x=clamp(x0+i*st,0,WW-1), y=clamp(y0+j*st,0,WH-1); let rd=0; for (const o of RDO) if (onRoad(x+o[0],y+o[1])) rd++; NR.push([rd/RDO.length,1,CRAT.size?clamp(cratAt(x,y)/3,0,1):0]); } }
+    { const x=clamp(x0+i*st,0,WW-1), y=clamp(y0+j*st,0,WH-1); let rd=0; for (const o of RDO) if (onRoad(x+o[0],y+o[1])) rd++; NR.push([rd/RDO.length,Math.abs(x-riverX(y))<RWID+16||inPond(x,y,4)?3:1,CRAT.size?clamp(cratAt(x,y)/3,0,1):0]); } }
   const P=(i,j)=>[Math.min(WW,x0+i*st),H[(j+1)*(N+2)+i+1],Math.min(WH,y0+j*st)], u=q=>(q[0]-x0)/TS, v=q=>(q[2]-y0)/TS, V=(p,c,k)=>mb.v(p,NR[k],c,u(p),v(p));
   for (let j=0;j<n;j++) for (let i=0;i<n;i++){ if (x0+i*st>=WW || y0+j*st>=WH) continue; const a=P(i,j), b=P(i+1,j), c=P(i+1,j+1), d=P(i,j+1), ca=C[j*N+i], cb=C[j*N+i+1], cc=C[(j+1)*N+i+1], cd=C[(j+1)*N+i];
     { const ka=j*N+i, kb=ka+1, kc=(j+1)*N+i+1, kd=(j+1)*N+i; V(a,ca,ka); V(b,cb,kb); V(c,cc,kc); V(a,ca,ka); V(c,cc,kc); V(d,cd,kd); } }
@@ -5471,8 +5473,8 @@ function draw3D(){
   { const ex=p.x-eye[0], ez=p.y-eye[2], el=ex*ex+ez*ez||1;
     for (const t of treesNear()){ if (!t.alive || !seen(t.x,t.y,t.r*2)) continue;
       const k=clamp(((t.x-eye[0])*ex+(t.y-eye[2])*ez)/el,0,1.15), d=Math.hypot(t.x-eye[0]-ex*k,t.y-eye[2]-ez*k);
-      const tm0=V3.trees[t.v%3], tm=tm0.lo && (t.x-eye[0])*(t.x-eye[0])+(t.y-eye[2])*(t.y-eye[2])>420*420?tm0.lo:tm0, TM=m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*(.92+(t.x*7%10)*.025)), dz=d<t.r*1.6 && (save.view|0)===0;
-      dm(tm,TM,{tex:tm.tex,cut:.5,dith:dz,sss:1,wind:tm===tm0?1:0}); if (tm0.topT && (save.view|0)===1) dm(tm0.top,TM,{tex:tm0.topT,cut:.5}); } }
+      const tm0=V3.trees[t.v%3], tm=tm0.lo && (t.x-eye[0])*(t.x-eye[0])+(t.y-eye[2])*(t.y-eye[2])>420*420?tm0.lo:tm0, TM=m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*(.88+((t.x*7.13+t.y*3.7)%10)*.05)), hv=(t.x*.137+t.y*.071)%1, dz=d<t.r*1.6 && (save.view|0)===0;
+      dm(tm,TM,{tex:tm.tex,cut:.5,dith:dz,sss:1,wind:tm===tm0?1:0,tint:[.93+hv*.12,.93+((hv*7)%1)*.13,.9+hv*.12,1]}); if (tm0.topT && (save.view|0)===1) dm(tm0.top,TM,{tex:tm0.topT,cut:.5}); } }
   for (const t of V3.back) if (seen(t.x,t.y,80)) dm(V3.trees[t.v%3].lo||V3.trees[t.v%3],m4.at(t.x,HG(t.x,t.y)-1,t.y,t.x*.37,t.r*.92,t.r*.95),{tex:V3.trees[t.v%3].tex,cut:.5});
   for (const q of V3.poles){ if (!seen(q.x,q.y,60)) continue;                                      /* a pole goes down when a vehicle drives through it */
     if (q.alive){ for (const o of tanks) if (!o.T.static && Math.abs(o.x-q.x)<o.r && Math.abs(o.y-q.y)<o.r){ q.alive=false; break; }
