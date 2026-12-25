@@ -4180,7 +4180,7 @@ function drawHUD(){
    ground draped over the hills, vehicles built up from their plan drawings, buildings, trees and effects, seen from a camera
    behind the player's tank. Labels, markers and the HUD are drawn over it on the 2D canvas. Axes: x east, y up, z south. */
 const glc=document.getElementById('gl');
-const V3={dRock:['concrete_wall_003',2,1/26,.8,.9],dLeaf:['leafy_grass',2,1/9,.85,1.0],dMet:['metal_plate_02',2,1/1.1,.5,.7,null,null,.4,1],dRust:['rust_coarse_01',2,1/1.3,.85,.9],dRust2:['rusty_metal_02',2,1/1.0,.8,.8],dRustW:['rusty_metal_02',2,1/24,.8,.8],dAir:['metal_plate_02',2,1/.9,.3,.4,null,null,.5],dCon:['concrete_wall_003',2,1/1.2,.55,.6],ok:false,yaw:-Math.PI/2,aim:[0,0],eye:[0,0,0],tex:new Map(),tank:{},dirty:new Set(),HS:1,last:0,fail:0};
+const V3={dRock:['concrete_wall_003',2,1/26,.8,.9],dLeaf:['leafy_grass',2,1/9,.85,1.0],dMet:['metal_plate_02',2,1/1.1,.5,.7,null,null,.4,1],dHull:['metal_plate_02',2,1/1.1,.36,.7,null,null,.4,1,1],dRust:['rust_coarse_01',2,1/1.3,.85,.9],dRust2:['rusty_metal_02',2,1/1.0,.8,.8],dRustW:['rusty_metal_02',2,1/24,.8,.8],dAir:['metal_plate_02',2,1/.9,.3,.4,null,null,.5],dCon:['concrete_wall_003',2,1/1.2,.55,.6],ok:false,yaw:-Math.PI/2,aim:[0,0],eye:[0,0,0],tex:new Map(),tank:{},dirty:new Set(),HS:1,last:0,fail:0};
 let gl=null;
 let R3=null;
 /* the 3D picture is drawn by three.js: the game still describes each frame as a list of shapes, and this hands that list to the engine with lights, shadows and fog */
@@ -4224,7 +4224,17 @@ function mk3(r){
     +'if (uDp.x>1.5){ vec3 w3=abs(vOn); w3=w3*w3; w3/=(w3.x+w3.y+w3.z+0.0001); vec3 q3=vOp*uDp.y; vec3 t3=texture2D(uD,q3.zy).rgb*w3.x+texture2D(uD,q3.xz).rgb*w3.y+texture2D(uD,q3.xy).rgb*w3.z; diffuseColor.rgb*=mix(vec3(1.0),dfn(t3,uDa),uDp.z); gR=clamp(1.08-dot(t3,vec3(0.3,0.59,0.11))/max(dot(uDa,vec3(0.3,0.59,0.11)),0.05)*0.6,0.15,1.0);\n'
     +' if (uDa2.x>0.0 && uDa2.y<0.0){ float we=uDa2.x; vec3 Nq=normalize(vOn); float lowk=1.0-smoothstep(0.03,0.6,vOp.y), side=1.0-abs(Nq.y); float st=nn(vec2((vOp.x+vOp.z)*8.0,vOp.y*1.4)), bl=nn(vOp.xz*2.3+vOp.y*1.7), fine=nn(vOp.xz*13.0+vOp.y*9.0);\n'
     +'  diffuseColor.rgb*=1.0-we*(0.26*lowk+0.2*side*smoothstep(0.5,0.85,st)+0.12*(bl-0.5));\n'
-    +'  float du=clamp(lowk*0.85+max(Nq.y,0.0)*(0.18+0.3*bl)*fine*1.6,0.0,0.9); diffuseColor.rgb=mix(diffuseColor.rgb,uDa3*(0.85+0.3*fine),we*du*0.62); gR=max(gR,min(1.0,we*du*1.4)); } }\n'
+    +'  float du=clamp(lowk*0.85+max(Nq.y,0.0)*(0.18+0.3*bl)*fine*1.6,0.0,0.9); diffuseColor.rgb=mix(diffuseColor.rgb,uDa3*(0.85+0.3*fine),we*du*0.62); gR=max(gR,min(1.0,we*du*1.4));\n'
+    /* armour is built of plates: a fine dark joint with a lit edge beside it where they meet, paint chipped to bare steel along the joints and corners, mud thrown up unevenly from the tracks */
+    +'  if (uDa2.z>0.0){ float cdp=length(vWp-cameraPosition), nearK=1.0-smoothstep(120.0,420.0,cdp); vec2 sm=vec2(0.0);\n'
+    +'   { vec2 p=vOp.zy, c=vec2(p.x/1.5,p.y/0.95), f=fract(c), e=min(f,1.0-f)*vec2(1.5,0.95); float d=min(e.x,e.y); sm+=vec2(1.0-smoothstep(0.004,0.016,d),smoothstep(0.016,0.03,d)*(1.0-smoothstep(0.03,0.055,d)))*w3.x; }\n'
+    +'   { vec2 p=vOp.xz, c=vec2(p.x/1.7+floor(p.y/1.2)*0.41,p.y/1.2), f=fract(c), e=min(f,1.0-f)*vec2(1.7,1.2); float d=min(e.x,e.y); sm+=vec2(1.0-smoothstep(0.004,0.016,d),smoothstep(0.016,0.03,d)*(1.0-smoothstep(0.03,0.055,d)))*w3.y; }\n'
+    +'   { vec2 p=vOp.xy, c=vec2(p.x/1.7+floor(p.y/0.95)*0.37,p.y/0.95), f=fract(c), e=min(f,1.0-f)*vec2(1.7,0.95); float d=min(e.x,e.y); sm+=vec2(1.0-smoothstep(0.004,0.016,d),smoothstep(0.016,0.03,d)*(1.0-smoothstep(0.03,0.055,d)))*w3.z; }\n'
+    +'   sm*=nearK*uDa2.z; diffuseColor.rgb*=(1.0-0.62*sm.x)*(1.0+0.2*sm.y);\n'
+    +'   float chn=(nn(vOp.zy*34.0)*0.65+nn(vOp.zy*9.0+3.3)*0.35)*w3.x+(nn(vOp.xz*34.0)*0.65+nn(vOp.xz*9.0+1.7)*0.35)*w3.y+(nn(vOp.xy*34.0)*0.65+nn(vOp.xy*9.0+5.1)*0.35)*w3.z, chip=smoothstep(0.79-0.18*sm.y-0.05*lowk,0.83,chn)*nearK*uDa2.z;\n'
+    +'   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(0.17,0.16,0.15),vec3(0.27,0.19,0.14),nn(vOp.xy*5.0)*0.6),chip*0.6); gR=mix(gR,0.25,chip);\n'
+    +'   float mud=smoothstep(0.5,0.7,(1.0-smoothstep(0.0,0.5,vOp.y))*0.8+(nn(vOp.zy*2.6)*w3.x+nn(vOp.xz*2.6)*w3.y+nn(vOp.xy*2.6)*w3.z)*0.4+fine*0.1)*uDa2.z; diffuseColor.rgb=mix(diffuseColor.rgb,uDa3*(0.55+0.25*fine),mud*0.5); gR=max(gR,mud*0.95); }\n'
+    +' } }\n'
     +'else if (uDp.x>0.5){ vec2 q2=vWp.xz*uDp.y; vec3 gq=mix(vec3(1.0),dfn(texture2D(uD,q2).rgb,uDa),uDp.z)*mix(vec3(1.0),dfn(texture2D(uD,q2*0.19+vec2(0.37,0.11)).rgb,uDa),uDp.z*0.45)*1.1;\n'
     +' vec3 rq=mix(vec3(1.0),dfn(texture2D(uD2,vWp.xz*0.012).rgb,uDa2),0.9), mq=mix(vec3(1.0),dfn(texture2D(uD3,vWp.xz*0.021).rgb,uDa3),0.9)*0.86;\n'           /* the ground mesh carries how much road and how much churned mud lies at each corner */
     +' gq=mix(gq,rq,clamp(vOn.x*1.5-0.25,0.0,1.0)); gq=mix(gq,mq,clamp(vOn.z,0.0,1.0)); diffuseColor.rgb*=gq;\n'
@@ -4296,7 +4306,7 @@ function mk3(r){
     let p=pools.get(key); if (!p){ p={l:[],i:0}; pools.set(key,p); }
     const m=p.l[p.i]||(p.l[p.i]=mkMat(lit,{blend:S.blend,add:S.add,dt:S.dt,dw:S.dw,po:S.po,fog:S.fog})); p.i++;
     const t=o.tint, u=m.userData.u; m.map=o.tex||null; m.alphaTest=o.cut||0; if (t){ m.color.setRGB(t[0],t[1],t[2]); m.opacity=t[3]===undefined?1:t[3]; } else { m.color.setRGB(1,1,1); m.opacity=1; }
-    { const d=o.d, e=d?dtex(d[0]):null; if (e && e.ok){ u.uD.value=e.c; u.uDN.value=e.n; u.uDp.value.set(d[1],d[2],d[3],d[4]||0); u.uDa.value.set(e.avg[0],e.avg[1],e.avg[2]); let e2=d[5]?dtex(d[5]):e, e3=d[6]?dtex(d[6]):e; if (!e2.ok) e2=e; if (!e3.ok) e3=e; u.uD2.value=e2.c; u.uDa2.value.set(e2.avg[0],e2.avg[1],e2.avg[2]); u.uD3.value=e3.c; u.uDa3.value.set(e3.avg[0],e3.avg[1],e3.avg[2]); if (d[1]===2){ const w=d[8]||0, q=V3.dust||[.5,.44,.33]; u.uDa2.value.set(w,w?-1:1,0); if (w) u.uDa3.value.set(q[0],q[1],q[2]); } } else u.uDp.value.set(0,0,0,0); }
+    { const d=o.d, e=d?dtex(d[0]):null; if (e && e.ok){ u.uD.value=e.c; u.uDN.value=e.n; u.uDp.value.set(d[1],d[2],d[3],d[4]||0); u.uDa.value.set(e.avg[0],e.avg[1],e.avg[2]); let e2=d[5]?dtex(d[5]):e, e3=d[6]?dtex(d[6]):e; if (!e2.ok) e2=e; if (!e3.ok) e3=e; u.uD2.value=e2.c; u.uDa2.value.set(e2.avg[0],e2.avg[1],e2.avg[2]); u.uD3.value=e3.c; u.uDa3.value.set(e3.avg[0],e3.avg[1],e3.avg[2]); if (d[1]===2){ const w=d[8]||0, q=V3.dust||[.5,.44,.33]; u.uDa2.value.set(w,w?-1:1,d[9]||0); if (w) u.uDa3.value.set(q[0],q[1],q[2]); } } else u.uDp.value.set(0,0,0,0); }
     u.uFx2.value.set(o.sss||(o.pat?-o.pat:0),(lit && !o.det && !o.flat && !o.cut && !o.water && !o.sky && !S.blend)?1:0,S.add?2.1:1,o.water?-1:(o.wind||0)); u.uSp.value=(o.d && o.d[7])||0; u.uAdd.value=o.add||0; u.uUVT.value.set(o.us?o.us[0]:1,o.us?o.us[1]:1,o.off||0,o.offv||0); u.uFx.value.set(o.det?2:(o.unlit||o.add>.9)?0:1,o.dith?1:0,o.sky?2+o.sky:o.water?1:0,performance.now()/1000%1000);
     let it=meshes[n]; if (!it){ it=meshes[n]=new T.Mesh(g,m); it.matrixAutoUpdate=false; it.matrixWorldAutoUpdate=false; it.frustumCulled=false; scene.add(it); }
     n++; it.userData.w=!!o.water; if (o.water) wat=true; it.visible=true; it.geometry=g; it.material=m; it.matrix.fromArray(M||m4.id); it.matrixWorld.copy(it.matrix); it.renderOrder=n;
@@ -5224,10 +5234,10 @@ function xmesh(S){ const k=S.xm.k+S.color, C=V3.xm||(V3.xm={}); if (C[k]) return
 function drawTank3(o,S,wreck,hit,recoil,M0){
   const T=tank3(S,wreck), M=M0||tankM(o), add=hit?.3:0, tw=tex3(T.tile,true), k=1/(T.TL*o.r), fr=v=>{ v=v*k; return -(v-Math.floor(v)); };
   const dk=wreck?V3.dRust:V3.dMet; dm(T.run,M,{add,d:dk}); dm(T.trk[0],M,{tex:tw,add,off:fr(o.tdL||0)}); dm(T.trk[1],M,{tex:tw,add,off:fr(o.tdR||0)});
-  dm(T.hull,M,{add,d:dk}); dm(T.hullT,M,{tex:tex3(T.sp.hull),cut:.5,add});
+  dm(T.hull,M,{add,d:wreck?dk:V3.dHull}); dm(T.hullT,M,{tex:tex3(T.sp.hull),cut:.5,add});
   const a=o.tur-o.hull, c=Math.cos(a), s=Math.sin(a), TMx=m4.mul(M,new Float32Array([c,0,s,0, 0,1,0,0, -s,0,c,0, T.off,T.tY,T.offY,1]));
   const el=wreck?-.09:(o.el||0), ec=Math.cos(el), es=Math.sin(el), EM=new Float32Array([ec,es,0,0, -es,ec,0,0, 0,0,1,0, T.gx-(ec*T.gx-es*T.gy),T.gy-(es*T.gx+ec*T.gy),0,1]);      /* the gun pivots on its trunnions */
-  if (!S.xm || S.xm.hull || S.xm.gun || wreck) dm(T.gun,m4.mul(m4.mul(TMx,EM),m4.tr(-(recoil||0)*1.6,0,0)),{add,d:dk}); dm(T.tur,TMx,{add,d:wreck?V3.dRust2:dk}); dm(T.turT,TMx,{tex:tex3(T.sp.tur),cut:.5,add});
+  if (!S.xm || S.xm.hull || S.xm.gun || wreck) dm(T.gun,m4.mul(m4.mul(TMx,EM),m4.tr(-(recoil||0)*1.6,0,0)),{add,d:dk}); dm(T.tur,TMx,{add,d:wreck?V3.dRust2:V3.dHull}); dm(T.turT,TMx,{tex:tex3(T.sp.tur),cut:.5,add});
   if (S.xm && !wreck){ const X=S.xm, u=tankDim(S).u||.43, e2=X.el||0, c2=Math.cos(e2), s2=Math.sin(e2), q=X.p||[0,0];
     dm(xmesh(S),m4.mul(m4.mul(m4.mul(X.hull?M:TMx,m4.tr(q[0]*u,q[1]*u,0)),new Float32Array([c2,s2,0,0, -s2,c2,0,0, 0,0,1,0, 0,0,0,1])),m4.sc(u,u,u)),{add,d:dk}); }
 }
