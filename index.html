@@ -14,6 +14,7 @@
   .overlay{position:fixed;inset:0;display:flex;flex-direction:column;
     background:radial-gradient(ellipse at 50% 0%,#2b3220 0%,#14170f 70%);overflow:auto}
   .hidden{display:none!important}
+  #credits a{color:#e6cf6a}
   header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;
     border-bottom:2px solid #3a4229}
   h1{margin:0;font-size:26px;letter-spacing:5px;color:#d9c66a;text-shadow:0 2px 0 #000}
@@ -78,6 +79,38 @@
   #over p{margin:6px 0;font-size:17px;color:#c9cdb2}
   #over p b{color:#ffd75a}
   #over button{margin-top:18px}
+  /* --- menu look: steel panels, stencil headings, a clear focus ring for the controller --- */
+  html,body{font-family:"Segoe UI","Trebuchet MS",Verdana,system-ui,sans-serif}
+  .overlay{background:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),radial-gradient(ellipse at 50% -10%,#39422a 0%,#1a1e13 45%,#0d0f09 100%)}
+  header{padding:14px 30px;border-bottom:0;background:linear-gradient(#232a1a,#161a10);box-shadow:0 3px 14px rgba(0,0,0,.55);position:relative}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:repeating-linear-gradient(135deg,#d9c66a 0 12px,#1a1d12 12px 24px);opacity:.75}
+  h1{font-family:"Bahnschrift","Impact","Segoe UI",sans-serif;font-size:30px;letter-spacing:7px;font-weight:700;color:#e6d27a;text-shadow:0 2px 0 #000,0 0 18px rgba(217,198,106,.25)}
+  h1 small{letter-spacing:4px;color:#a3aa86;border-left:2px solid #4a5233;padding-left:12px}
+  .coins{background:linear-gradient(#22271a,#14170f);border-color:#6a5f2c;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .wrap{gap:24px;padding:26px 30px;max-width:1320px}
+  #list{width:290px;overflow-y:auto;padding-right:4px}
+  .card{background:linear-gradient(100deg,#232a1b,#191d13);border:1px solid #39422a;border-left:4px solid #39422a;border-radius:6px;padding:9px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .card:hover{border-color:#7d8c50;border-left-color:#a9b96a;transform:translateX(4px)}
+  .card.view{border-color:#d9c66a;border-left-color:#f0de82;background:linear-gradient(100deg,#343c22,#1f2416);box-shadow:0 0 0 1px rgba(217,198,106,.25),0 4px 14px rgba(0,0,0,.5)}
+  .card b{letter-spacing:.5px}
+  #detail{background:linear-gradient(#20261a,#181c12);border:1px solid #3d462c;border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);padding:22px 28px}
+  .top canvas{background:#20241a;border:1px solid #4a5233;border-radius:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.45);max-width:100%;height:auto}
+  .top h2{font-family:"Bahnschrift","Impact","Segoe UI",sans-serif;font-size:34px;letter-spacing:3px}
+  .sub{letter-spacing:3px;border-bottom:1px solid #3a4229;padding-bottom:6px}
+  .u{background:linear-gradient(#262d1c,#1e2316);border-color:#414a2e;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .pips div{height:7px;border-radius:1px} .pips div.on{background:linear-gradient(#f0de82,#c9b455);box-shadow:0 0 6px rgba(240,222,130,.45)}
+  button{background:linear-gradient(#e6d27a,#c4b057);border-radius:4px;text-transform:uppercase;font-size:13px;letter-spacing:1.5px;box-shadow:0 2px 0 #7a6c2e,0 3px 8px rgba(0,0,0,.4);transition:transform .08s,filter .12s}
+  button:hover:not(:disabled){background:linear-gradient(#f6e596,#d6c366);transform:translateY(-1px)} button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #7a6c2e}
+  button:disabled{background:#3d4232;color:#7d826b;box-shadow:none}
+  button.big{font-size:20px} button.go{background:linear-gradient(#a6ec72,#77c545);box-shadow:0 2px 0 #3f7a1f,0 3px 10px rgba(0,0,0,.45)} button.go:hover:not(:disabled){background:linear-gradient(#bcf88c,#8ad657)}
+  button.tog{background:#2a311f;color:#c9cdb2;box-shadow:inset 0 0 0 1px #434c2f;border-radius:3px} button.tog:hover:not(:disabled){background:#3a432a} button.tog.on{background:linear-gradient(#e6d27a,#c4b057);color:#14170f;box-shadow:0 2px 0 #7a6c2e}
+  .sbox{background:linear-gradient(#232a1b,#181c12);border:1px solid #d9c66a;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.7)}
+  .sbox h2{font-family:"Bahnschrift","Impact","Segoe UI",sans-serif;letter-spacing:4px;border-bottom:1px solid #4a5233;padding-bottom:8px}
+  #over .box{background:linear-gradient(#232a1b,#181c12);border-width:1px;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.7)}
+  #over h2{font-family:"Bahnschrift","Impact","Segoe UI",sans-serif}
+  .ctl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0} .ctl th{text-align:left;color:#d9c66a;font-weight:600;padding:5px 8px;border-bottom:1px solid #4a5233} .ctl td{padding:5px 8px;border-bottom:1px solid #2c3320;color:#c9cdb2} .ctl td:first-child{color:#e8e6d8}
+  .padf{outline:3px solid #7fd0ff!important;outline-offset:2px;box-shadow:0 0 16px rgba(127,208,255,.6)!important}
+  ::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-track{background:#12150d} ::-webkit-scrollbar-thumb{background:#465031;border-radius:5px}
   @media (max-width:760px){.wrap{flex-direction:column}#list{width:100%}.upg{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
@@ -88,7 +121,7 @@
 <div id="garage" class="overlay">
   <header>
     <h1>IRONCLAD ARENA <small>GARAGE</small></h1>
-    <div style="display:flex;gap:10px;align-items:center"><button id="saveBtn" type="button">Save / Load</button><div class="coins" id="coins">0</div></div>
+    <div style="display:flex;gap:10px;align-items:center"><button id="saveBtn" type="button">Save / Load</button><button id="ctrlBtn" type="button">Controls</button><button id="credBtn" type="button">Credits</button><div class="coins" id="coins">0</div></div>
   </header>
   <div class="wrap">
     <div id="list"></div>
@@ -96,6 +129,39 @@
   </div>
 </div>
 
+<div id="controls" class="overlay hidden" style="z-index:60;background:rgba(8,10,6,.86);display:flex;align-items:center;justify-content:center">
+  <div class="sbox">
+    <h2>CONTROLS</h2>
+    <table class="ctl">
+      <tr><th></th><th>Keyboard and touchpad</th><th>Xbox controller</th></tr>
+      <tr><td>Drive and steer</td><td>W A S D</td><td>Left stick</td></tr>
+      <tr><td>Turn the turret</td><td>Pointer, or &larr; &rarr; / J L</td><td>Right stick</td></tr>
+      <tr><td>Fire</td><td>Click, Space, E or K</td><td>Right trigger (RT)</td></tr>
+      <tr><td>Change shell</td><td>X</td><td>B</td></tr>
+      <tr><td>Rocket salvo</td><td>R</td><td>A</td></tr>
+      <tr><td>Airstrike</td><td>Q</td><td>X</td></tr>
+      <tr><td>Artillery</td><td>G</td><td>Y</td></tr>
+      <tr><td>Auto-aim / auto-fire</td><td>T / F</td><td>LB / RB</td></tr>
+      <tr><td>Special parts 1, 2, 3</td><td>1 2 3</td><td>D-pad left, right, down</td></tr>
+      <tr><td>Change view</td><td>V</td><td>View button</td></tr>
+      <tr><td>Tactical map</td><td>M</td><td>D-pad up</td></tr>
+      <tr><td>Pause</td><td>P or Esc</td><td>Menu button</td></tr>
+      <tr><td>Enter a base or shop (open world)</td><td>Enter</td><td>A</td></tr>
+      <tr><td>Menus</td><td>Pointer</td><td>D-pad or left stick to move, A to choose, B to close, right stick to scroll</td></tr>
+    </table>
+    <div class="srow"><button id="ctClose" type="button">Close</button></div>
+  </div>
+</div>
+<div id="credits" class="overlay hidden" style="z-index:60;background:rgba(8,10,6,.86);display:flex;align-items:center;justify-content:center">
+  <div class="sbox">
+    <h2>CREDITS</h2>
+    <p class="snote">Ironclad Arena is a hobby project. The game, its vehicle shapes and its painted maps were written with Claude.</p>
+    <p class="snote"><b>3D engine</b><br>three.js r188, &copy; 2010&ndash;2026 three.js authors, MIT licence. <a href="https://threejs.org" target="_blank" rel="noopener">threejs.org</a></p>
+    <p class="snote"><b>Photo textures</b><br>Poly Haven, CC0 (public domain). <a href="https://polyhaven.com" target="_blank" rel="noopener">polyhaven.com</a><br>Leafy Grass, Forest Ground 01, Brown Mud Dry, Sand 01, Snow 02, Gravelly Sand, Concrete Floor Worn 001, Concrete Wall 003, Asphalt 02, Metal Plate 02, Corrugated Iron, Rusty Metal 02, Rust Coarse 01.</p>
+    <p class="snote">Vehicle names are those of the real vehicles they depict and are used for identification only.</p>
+    <div class="srow"><button id="crClose" type="button">Close</button></div>
+  </div>
+</div>
 <div id="saves" class="overlay hidden" style="z-index:60;background:rgba(8,10,6,.86);display:flex;align-items:center;justify-content:center">
   <div class="sbox">
     <h2>SAVE AND LOAD</h2>
@@ -265,6 +331,8 @@ function savesUI(msg){ const S=slotsGet(), box=$('#slots'); box.innerHTML=''; $(
 function savesInit(){
   $('#saveBtn').onclick=()=>{ $('#svText').classList.add('hidden'); $('#saves').classList.remove('hidden'); savesUI(''); };
   $('#svClose').onclick=()=>$('#saves').classList.add('hidden');
+  $('#ctrlBtn').onclick=()=>$('#controls').classList.remove('hidden'); $('#ctClose').onclick=()=>$('#controls').classList.add('hidden');
+  $('#credBtn').onclick=()=>$('#credits').classList.remove('hidden'); $('#crClose').onclick=()=>$('#credits').classList.add('hidden');
   const pack=()=>JSON.stringify({game:'ironclad-arena',v:1,t:Date.now(),d:save}), unpack=txt=>{ try { const o=JSON.parse(txt); return saveApply(o && o.d ? o.d : o); } catch(e){ return false; } };
   $('#svExp').onclick=()=>{ try { const a=document.createElement('a'), u=URL.createObjectURL(new Blob([pack()],{type:'application/json'})); a.href=u; a.download='ironclad-arena-save.json'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); savesUI('Save file written. If nothing downloaded, use Show save text and copy it.'); } catch(e){ savesUI('This browser blocked the download. Use Show save text and copy it.'); } };
   $('#svImp').onclick=()=>$('#svFile').click();
@@ -1973,7 +2041,7 @@ function renderGarage(){
       +'&bull; Drive onto a marker and press <b>Enter</b>: <b>Base</b> (repairs you, new escort, back to the garage), <b>Parts depot</b> (shop), <b>Mission</b> (start your current mission) and <b>Arena</b> (next round).<br>'
       +'&bull; Coins are kept as you earn them, even if your tank is destroyed.</div><button id="goWorld" style="margin-top:16px">ENTER OPEN WORLD</button>'; return; }
   const t = TANKS.find(t=>t.id===viewId), owned = !!save.owned[t.id], s = stats(t), L = levels(t);
-  let h = tabs+'<div class="top"><canvas id="pv" width="240" height="170"></canvas><div>'
+  let h = tabs+'<div class="top"><canvas id="pv" width="440" height="270"></canvas><div>'
     + '<h2 style="color:'+t.color+';filter:brightness(1.5)">'+t.name.toUpperCase()+'</h2>'
     + '<div class="sub">'+t.nation+' · '+t.year+' · '+t.cls+'</div><p>'+t.desc+'</p>'
     + '<div class="specs"><span><b>Main gun</b>'+t.gunName+'</span><span><b>Weight</b>'+t.wt+' t</span><span><b>Top speed</b>'+t.kmh+' km/h</span><span><b>Armor F/S/R</b>'+t.armor.join('/')+' mm</span><span><b>Tracks</b>'+Math.round(TRK[t.id].w*1000)+' mm '+TRK[t.id].n+'</span></div>'
@@ -2006,7 +2074,7 @@ function renderGarage(){
      + 'On a laptop touchpad, turn on auto-fire and auto-aim, or aim with the arrow keys: touchpads ignore taps while keys are held.<br>'
      + '<b style="color:#c9cdb2">Support</b> R rocket salvo · Q airstrike · G artillery, aimed where you are aiming &nbsp; F auto-fire · T auto-aim · P pause<br>Shells bounce off armor they cannot penetrate: hit sides and rear. The river can only be crossed at the bridges.<br><b style="color:#c9cdb2">To win</b> capture points A, B and C by holding them clear of enemies, then destroy the command bunker across the river. <br><b style="color:#c9cdb2">Earning coins</b> kills (more for rear hits, long shots and streaks) · supply crates · salvaging wrecks · income from held points · bonus contracts · finishing fast. Missions won: '+((save.mission||1)-1)+'</div></div>';
   $('#detail').innerHTML = h;
-  drawTank($('#pv').getContext('2d'),105,90,-.45,-.25,t,t.size*2.3);
+  drawTank($('#pv').getContext('2d'),205,140,-.45,-.25,t,t.size*3.4); V3.pvT=t;
 }
 $('#list').addEventListener('click', e=>{
   const c = e.target.closest('.card'); if(!c) return;
@@ -2092,7 +2160,7 @@ addEventListener('pointerup', e=>{ if (e.button===0 || e.pointerType!=='mouse') 
 addEventListener('pointercancel', ()=>{ mouse.down=false; });
 cv.addEventListener('dragstart', e=>e.preventDefault());
 cv.addEventListener('contextmenu', e=>e.preventDefault());
-const fireHeld = () => mouse.down||keys.Space||keys.KeyE||keys.KeyK||keys.ArrowUp||keys.ShiftLeft||keys.ShiftRight;
+const fireHeld = () => PAD.fire||mouse.down||keys.Space||keys.KeyE||keys.KeyK||keys.ArrowUp||keys.ShiftLeft||keys.ShiftRight;
 
 /* ---------- battle ---------- */
 let G = null, M = null;
@@ -3291,8 +3359,8 @@ function update(dt){
   /* player: tracked-vehicle driving */
   let tgt=null;
   if (!G.over){
-    const steer=(keys.KeyD?1:0)-(keys.KeyA?1:0);
-    const thr=(keys.KeyW?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+    const steer=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+PAD.sx,-1,1);
+    const thr=clamp((keys.KeyW?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+PAD.th,-1,1);
     const swim=G.amph && inWater(p.x,p.y), top=s.spd*(p.trkT>0?.12:p.engT>0?.6:1)*(onRoad(p.x,p.y)?1.2:1)*(swim?.55:terrK(p.x,p.y,p.hull,p.v<0?-1:1))*(G.boostT>0?1.6:1);
     if (swim && Math.abs(p.v)>20 && G.fx.length<380 && Math.random()<.35){ const l=rand(.5,.9); G.fx.push({smoke:true,dust:true,x:p.x-Math.cos(p.hull)*p.r,y:p.y-Math.sin(p.hull)*p.r,vx:rand(-12,12),vy:rand(-12,12),life:l,max:l,r:rand(4,7)}); }
     const dh=steer*s.turn*dt*(1-.35*Math.min(1,Math.abs(p.v)/s.spd));
@@ -3311,7 +3379,7 @@ function update(dt){
     for (const e of G.en.concat(G.helis)){ const d=Math.hypot(e.x-p.x,e.y-p.y); if (d<td && (e.heli || los(p.x,p.y,e.x,e.y))){ td=d; tgt=e; } }
     G.autoTg=tgt;
     let want=null;
-    const tk=(keys.ArrowRight||keys.KeyL?1:0)-(keys.ArrowLeft||keys.KeyJ?1:0);
+    const tk=clamp((keys.ArrowRight||keys.KeyL?1:0)-(keys.ArrowLeft||keys.KeyJ?1:0)+PAD.tk,-1,1);
     if (tk) p.tur+=tk*s.trav*(p.jamT>0?.3:1)*.8*dt;
     else if (save.aim && tgt) want=Math.atan2(tgt.y-p.y,tgt.x-p.x);
     else if (mouse.seen && !mouse.kb){ const q=mWorld(); want=Math.atan2(q[1]-p.y,q[0]-p.x); }
@@ -3929,7 +3997,7 @@ function drawHUD(){
    ground draped over the hills, vehicles built up from their plan drawings, buildings, trees and effects, seen from a camera
    behind the player's tank. Labels, markers and the HUD are drawn over it on the 2D canvas. Axes: x east, y up, z south. */
 const glc=document.getElementById('gl');
-const V3={dMet:['metal_plate_02',2,1/1.1,.5,.7],dRust:['rust_coarse_01',2,1/1.3,.85,.9],dRust2:['rusty_metal_02',2,1/1.0,.8,.8],dRustW:['rusty_metal_02',2,1/24,.8,.8],dAir:['metal_plate_02',2,1/.9,.3,.4],dCon:['concrete_wall_003',2,1/1.2,.55,.6],ok:false,yaw:-Math.PI/2,aim:[0,0],eye:[0,0,0],tex:new Map(),tank:{},dirty:new Set(),HS:1,last:0,fail:0};
+const V3={dMet:['metal_plate_02',2,1/1.1,.5,.7,null,null,.4],dRust:['rust_coarse_01',2,1/1.3,.85,.9],dRust2:['rusty_metal_02',2,1/1.0,.8,.8],dRustW:['rusty_metal_02',2,1/24,.8,.8],dAir:['metal_plate_02',2,1/.9,.3,.4,null,null,.5],dCon:['concrete_wall_003',2,1/1.2,.55,.6],ok:false,yaw:-Math.PI/2,aim:[0,0],eye:[0,0,0],tex:new Map(),tank:{},dirty:new Set(),HS:1,last:0,fail:0};
 let gl=null;
 let R3=null;
 /* the 3D picture is drawn by three.js: the game still describes each frame as a list of shapes, and this hands that list to the engine with lights, shadows and fog */
@@ -3956,10 +4024,11 @@ function mk3(r){
     for (const k of ['c','n']){ const im=new Image(); im.onload=()=>{ const t=new T.Texture(im); t.flipY=false; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8; t.needsUpdate=true; e[k]=t; if (--left===0) e.ok=true; }; im.src=src[k]; } return e; };
   const mkMat=(lit,q)=>{ const m=lit?new T.MeshLambertMaterial():new T.MeshBasicMaterial(); m.vertexColors=true; m.side=T.DoubleSide; m.transparent=q.blend; m.blending=q.add?T.AdditiveBlending:T.NormalBlending;
     m.depthTest=q.dt; m.depthWrite=q.dw; m.polygonOffset=q.po; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-3; m.fog=q.fog;
-    const u=m.userData.u={uAdd:{value:0},uUVT:{value:new T.Vector4(1,1,0,0)},uFx:{value:new T.Vector4(0,0,0,0)},uD:{value:null},uDN:{value:null},uDp:{value:new T.Vector4(0,0,0,0)},uDa:{value:new T.Vector3(1,1,1)},uD2:{value:null},uD3:{value:null},uDa2:{value:new T.Vector3(1,1,1)},uDa3:{value:new T.Vector3(1,1,1)}};
-    m.onBeforeCompile=sh=>{ sh.uniforms.uAdd=u.uAdd; sh.uniforms.uUVT=u.uUVT; sh.uniforms.uFx=u.uFx; sh.uniforms.uD=u.uD; sh.uniforms.uDN=u.uDN; sh.uniforms.uDp=u.uDp; sh.uniforms.uDa=u.uDa; sh.uniforms.uD2=u.uD2; sh.uniforms.uD3=u.uD3; sh.uniforms.uDa2=u.uDa2; sh.uniforms.uDa3=u.uDa3; sh.uniforms.uSky=SKY; sh.uniforms.uSun=SUN;
+    const u=m.userData.u={uAdd:{value:0},uUVT:{value:new T.Vector4(1,1,0,0)},uFx:{value:new T.Vector4(0,0,0,0)},uD:{value:null},uDN:{value:null},uDp:{value:new T.Vector4(0,0,0,0)},uDa:{value:new T.Vector3(1,1,1)},uSp:{value:0},uD2:{value:null},uD3:{value:null},uDa2:{value:new T.Vector3(1,1,1)},uDa3:{value:new T.Vector3(1,1,1)}};
+    m.onBeforeCompile=sh=>{ sh.uniforms.uAdd=u.uAdd; sh.uniforms.uUVT=u.uUVT; sh.uniforms.uFx=u.uFx; sh.uniforms.uD=u.uD; sh.uniforms.uDN=u.uDN; sh.uniforms.uDp=u.uDp; sh.uniforms.uDa=u.uDa; sh.uniforms.uSp=u.uSp; sh.uniforms.uD2=u.uD2; sh.uniforms.uD3=u.uD3; sh.uniforms.uDa2=u.uDa2; sh.uniforms.uDa3=u.uDa3; sh.uniforms.uSky=SKY; sh.uniforms.uSun=SUN;
       sh.vertexShader='varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying mat3 vNM; uniform vec4 uUVT;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv=uv*uUVT.xy+uUVT.zw;\n#endif').replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.0)).xyz; vOp=position; vOn=normal; vNM=normalMatrix;');
-      sh.fragmentShader='varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying mat3 vNM; uniform float uAdd; uniform vec4 uFx; uniform vec3 uSky; uniform vec3 uSun; uniform sampler2D uD; uniform sampler2D uDN; uniform sampler2D uD2; uniform sampler2D uD3; uniform vec4 uDp; uniform vec3 uDa; uniform vec3 uDa2; uniform vec3 uDa3;\n'+'vec3 dfn(vec3 t,vec3 a){ float l=dot(a,vec3(0.3,0.59,0.11)); return clamp(mix(vec3(dot(t,vec3(0.3,0.59,0.11))/l),t/a,0.3),0.35,1.9); }\n'+NOISE+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+DT+GR).replace('#include <fog_fragment>','gl_FragColor.rgb+=uAdd;\n#include <fog_fragment>')
+      sh.fragmentShader='varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying mat3 vNM; uniform float uAdd; uniform float uSp; uniform vec4 uFx; uniform vec3 uSky; uniform vec3 uSun; uniform sampler2D uD; uniform sampler2D uDN; uniform sampler2D uD2; uniform sampler2D uD3; uniform vec4 uDp; uniform vec3 uDa; uniform vec3 uDa2; uniform vec3 uDa3;\n'+'vec3 dfn(vec3 t,vec3 a){ float l=dot(a,vec3(0.3,0.59,0.11)); return clamp(mix(vec3(dot(t,vec3(0.3,0.59,0.11))/l),t/a,0.3),0.35,1.9); }\n'+NOISE+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+DT+GR).replace('#include <fog_fragment>','gl_FragColor.rgb+=uAdd;\n#include <fog_fragment>\n{ vec3 tc=clamp(gl_FragColor.rgb,0.0,1.0); tc=mix(vec3(dot(tc,vec3(0.3,0.59,0.11))),tc,1.1); gl_FragColor.rgb=mix(tc,tc*tc*(3.0-2.0*tc),0.3); }')
+        .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;','vec3 spc=vec3(0.0); if (uSp>0.0){ vec3 Lv=normalize((viewMatrix*vec4(uSun,0.0)).xyz); spc=vec3(1.0,0.96,0.86)*pow(max(dot(normal,normalize(Lv+normalize(vViewPosition))),0.0),26.0)*uSp; }\n vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance + spc;')
         .replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','')
         +'\nif (uDp.x>0.5 && uDp.x<1.5){ vec3 Nw=vec3(0.0,1.0,0.0); if (uDp.w>0.0){ vec3 nm=texture2D(uDN,vWp.xz*uDp.y).xyz*2.0-1.0; float fl=1.0-clamp(vOn.x*1.5-0.25,0.0,1.0)*0.7; Nw=normalize(vec3(nm.x*uDp.w*fl,max(nm.z,0.2),-nm.y*uDp.w*fl)); } normal=normalize((viewMatrix*vec4(Nw,0.0)).xyz); }\n'
         +'else if (uDp.x>1.5 && uDp.w>0.0){ vec3 N0=normalize(vOn); vec3 w3=abs(N0); w3=w3*w3; w3/=(w3.x+w3.y+w3.z+0.0001); vec3 q3=vOp*uDp.y; vec2 bx=texture2D(uDN,q3.zy).xy*2.0-1.0, by=texture2D(uDN,q3.xz).xy*2.0-1.0, bz=texture2D(uDN,q3.xy).xy*2.0-1.0; float bs=uDp.w;\n'
@@ -3991,13 +4060,13 @@ function mk3(r){
     const m=p.l[p.i]||(p.l[p.i]=mkMat(lit,{blend:S.blend,add:S.add,dt:S.dt,dw:S.dw,po:S.po,fog:S.fog})); p.i++;
     const t=o.tint, u=m.userData.u; m.map=o.tex||null; m.alphaTest=o.cut||0; if (t){ m.color.setRGB(t[0],t[1],t[2]); m.opacity=t[3]===undefined?1:t[3]; } else { m.color.setRGB(1,1,1); m.opacity=1; }
     { const d=o.d, e=d?dtex(d[0]):null; if (e && e.ok){ u.uD.value=e.c; u.uDN.value=e.n; u.uDp.value.set(d[1],d[2],d[3],d[4]||0); u.uDa.value.set(e.avg[0],e.avg[1],e.avg[2]); let e2=d[5]?dtex(d[5]):e, e3=d[6]?dtex(d[6]):e; if (!e2.ok) e2=e; if (!e3.ok) e3=e; u.uD2.value=e2.c; u.uDa2.value.set(e2.avg[0],e2.avg[1],e2.avg[2]); u.uD3.value=e3.c; u.uDa3.value.set(e3.avg[0],e3.avg[1],e3.avg[2]); } else u.uDp.value.set(0,0,0,0); }
-    u.uAdd.value=o.add||0; u.uUVT.value.set(o.us?o.us[0]:1,o.us?o.us[1]:1,o.off||0,o.offv||0); u.uFx.value.set(o.det?2:(o.unlit||o.add>.9)?0:1,o.dith?1:0,o.water?1:0,performance.now()/1000%1000);
+    u.uSp.value=(o.d && o.d[7])||0; u.uAdd.value=o.add||0; u.uUVT.value.set(o.us?o.us[0]:1,o.us?o.us[1]:1,o.off||0,o.offv||0); u.uFx.value.set(o.det?2:(o.unlit||o.add>.9)?0:1,o.dith?1:0,o.water?1:0,performance.now()/1000%1000);
     let it=meshes[n]; if (!it){ it=meshes[n]=new T.Mesh(g,m); it.matrixAutoUpdate=false; it.matrixWorldAutoUpdate=false; it.frustumCulled=false; scene.add(it); }
     n++; it.visible=true; it.geometry=g; it.material=m; it.matrix.fromArray(M||m4.id); it.matrixWorld.copy(it.matrix); it.renderOrder=n;
     it.castShadow=lit && !o.det && !o.flat && !S.blend && S.dt; it.receiveShadow=lit; };
-  const end=(PJ,view,eye)=>{ for (let i=n;i<shown;i++) meshes[i].visible=false; shown=n;
+  const end=(PJ,view,eye,tgt)=>{ for (let i=n;i<shown;i++) meshes[i].visible=false; shown=n;
     cam.projectionMatrix.fromArray(PJ); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.matrixWorldInverse.fromArray(view); cam.matrix.copy(cam.matrixWorldInverse).invert(); cam.matrixWorld.copy(cam.matrix);
-    const f=V3.f, fl=Math.hypot(f[0],f[2])||1, k=(save.view|0)===1?120:SR*.72, tx=Math.round((eye[0]+f[0]/fl*k)/8)*8, tz=Math.round((eye[2]+f[2]/fl*k)/8)*8, ty=HG(clamp(tx,0,WW),clamp(tz,0,WH));
+    const f=V3.f, fl=Math.hypot(f[0],f[2])||1, k=(save.view|0)===1?120:SR*.72; let tx=Math.round((eye[0]+f[0]/fl*k)/8)*8, tz=tgt?0:Math.round((eye[2]+f[2]/fl*k)/8)*8, ty=tgt?0:HG(clamp(tx,0,WW),clamp(tz,0,WH)); if (tgt){ tx=tgt[0]; ty=tgt[1]; tz=tgt[2]; }
     sun.position.set(tx-.45*2000,ty+.8*2000,tz-.4*2000); sun.target.position.set(tx,ty,tz); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     r.render(scene,cam); };
   return {r,gl:gl2,geo,tex,draw,end,scene,sun,S,stat:()=>({meshes:n,pools:pools.size,mats:[...pools.values()].reduce((a,p)=>a+p.l.length,0),calls:r.info.render.calls,tris:r.info.render.triangles,progs:r.info.programs?r.info.programs.length:0})};
@@ -4598,8 +4667,8 @@ function tankM(o){ const c=Math.cos(o.hull), s=Math.sin(o.hull), d=o.r*.9, r=o.r
   let Uv=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]]; l=Math.hypot(Uv[0],Uv[1],Uv[2]); Uv=[Uv[0]/l,Uv[1]/l,Uv[2]/l];
   R=[F[1]*Uv[2]-F[2]*Uv[1],F[2]*Uv[0]-F[0]*Uv[2],F[0]*Uv[1]-F[1]*Uv[0]];
   return new Float32Array([F[0]*r,F[1]*r,F[2]*r,0, Uv[0]*r,Uv[1]*r,Uv[2]*r,0, R[0]*r,R[1]*r,R[2]*r,0, o.x,h,o.y,1]); }
-function drawTank3(o,S,wreck,hit,recoil){
-  const T=tank3(S,wreck), M=tankM(o), add=hit?.3:0, tw=tex3(T.tile,true), k=1/(T.TL*o.r), fr=v=>{ v=v*k; return -(v-Math.floor(v)); };
+function drawTank3(o,S,wreck,hit,recoil,M0){
+  const T=tank3(S,wreck), M=M0||tankM(o), add=hit?.3:0, tw=tex3(T.tile,true), k=1/(T.TL*o.r), fr=v=>{ v=v*k; return -(v-Math.floor(v)); };
   const dk=wreck?V3.dRust:V3.dMet; dm(T.run,M,{add,d:dk}); dm(T.trk[0],M,{tex:tw,add,off:fr(o.tdL||0)}); dm(T.trk[1],M,{tex:tw,add,off:fr(o.tdR||0)});
   dm(T.hull,M,{add,d:dk}); dm(T.hullT,M,{tex:tex3(T.sp.hull),cut:.5,add});
   const a=o.tur-o.hull, c=Math.cos(a), s=Math.sin(a), TMx=m4.mul(M,new Float32Array([c,0,s,0, 0,1,0,0, -s,0,c,0, T.off,T.tY,T.offY,1]));
@@ -4685,6 +4754,8 @@ function sky3(eye,now){ const U=V3.U, T=m4.tr(eye[0],0,eye[2]), M=m4.mul(T,m4.sc
   dm(V3.cloudM,M,{tex:tex3(V3.cloudT,true),unlit:true,off:now/120000,tint:V3.cloudC});
   dm(V3.hillM,m4.mul(T,m4.sc(4200,6800,4200)),{tex:tex3(V3.hillT,true),unlit:true,off:.37,tint:V3.hillC[0]});
   dm(V3.hillM,M,{tex:tex3(V3.hillT,true),unlit:true,tint:V3.hillC[1]});
+  if (V3.s && SPR.glow){ const nt=TH.id==='night', L=[-.45,.8,-.4], sv=V3.s, uv=V3.u, z=nt?260:620; gl.blendFunc(gl.SRC_ALPHA,gl.ONE);          /* the sun, or the moon at night, where the light comes from */
+    dm(V3.quad,new Float32Array([sv[0]*z,sv[1]*z,sv[2]*z,0, -L[0],-L[1],-L[2],0, uv[0]*z,uv[1]*z,uv[2]*z,0, eye[0]+L[0]*3600,eye[1]+L[1]*3600,eye[2]+L[2]*3600,1]),{tex:tex3(SPR.glow),unlit:true,tint:nt?[.7,.78,1,.55]:[1,.94,.78,.95]}); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); }
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.uniform2f(U.uFogR,1000,3300); }
 /* ---- one frame ---- */
 function draw3D(){
@@ -4860,8 +4931,50 @@ addEventListener('keydown',e=>{ if ((e.code!=='KeyV' && e.code!=='KeyM') || e.re
 
 glc.style.display=(save.view|0)<2?'block':'none';
 
+/* the garage shows the chosen tank turning slowly under the same sun and shadows as the battlefield */
+function garage3D(now){ const c=document.getElementById('pv'), t=V3.pvT; if (!c || !t || !V3.ok || !R3 || !glc.width || $('#garage').classList.contains('hidden')) return;
+  try{ const r=20, a=now/3200, eye=[Math.cos(a)*r*5.4,r*2.1,Math.sin(a)*r*5.4], tg=[0,r*.4,0], view=m4.look(eye,tg), PJ=m4.persp(.5,c.width/c.height,5,6000);
+    gl.viewport(0,0,glc.width,glc.height); gl.clearColor(.17,.19,.14,1); gl.clear(0);
+    dm(V3.quad,m4.sc(900,1,900),{flat:1,tint:[.3,.31,.27,1],d:['concrete_floor_worn_001',1,1/110,.8,.5]});
+    drawTank3({x:0,y:0,hull:0,tur:.3,r,el:.05},stats(t).T||t,false,false,0,m4.at(0,0,0,0,r));
+    R3.end(PJ,view,eye,[0,0,0]); c.getContext('2d').drawImage(glc,0,0,glc.width,glc.height,0,0,c.width,c.height);
+  }catch(e){ V3.pvErr=String(e&&e.stack||e); V3.pvT=null; } }
+/* ---- Xbox-style controller: left stick drives, right stick turns the turret, right trigger fires; in menus the D-pad moves and A selects ---- */
+const PAD={sx:0,th:0,tk:0,fire:false,on:false,prev:[],navT:0,foc:null,at:null};
+function padPoll(now){
+  let gp=null; try{ const gs=navigator.getGamepads?navigator.getGamepads():[]; for (let i=0;i<gs.length;i++){ const q=gs[i]; if (q && q.connected && q.buttons.length>=10 && q.axes.length>=2){ gp=q; break; } } }catch(e){}
+  if (!gp){ if (PAD.on){ PAD.on=false; PAD.sx=PAD.th=PAD.tk=0; PAD.fire=false; if (PAD.foc) PAD.foc.classList.remove('padf'); PAD.foc=null; } return; }
+  if (!PAD.on){ PAD.on=true; if (G){ G.msg='CONTROLLER CONNECTED'; G.msgT=1.8; } }
+  const dz=v=>{ v=v||0; return Math.abs(v)<.2?0:(v-Math.sign(v)*.2)/.8; }, b=i=>!!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value>.5)), hit=i=>b(i) && !PAD.prev[i];
+  const key=c=>{ dispatchEvent(new KeyboardEvent('keydown',{code:c})); dispatchEvent(new KeyboardEvent('keyup',{code:c})); };
+  const ov=['credits','controls','saves','over','garage'].map(id=>document.getElementById(id)).find(e=>e && !e.classList.contains('hidden'));
+  if (!ov && G){                                                                                    /* in battle */
+    if (PAD.foc){ PAD.foc.classList.remove('padf'); PAD.foc=null; }
+    PAD.sx=dz(gp.axes[0]); PAD.th=-dz(gp.axes[1]); PAD.tk=dz(gp.axes[2]); if (PAD.tk) mouse.kb=true;
+    const f=b(7); if (f && !PAD.fire){ mouse.shot=true; mouse.shotAt=now; } PAD.fire=f;
+    const map={1:'KeyX',2:'KeyQ',3:'KeyG',4:'KeyT',5:'KeyF',8:'KeyV',9:'KeyP',12:'KeyM',14:'Digit1',15:'Digit2',13:'Digit3'};
+    for (const i in map) if (hit(+i)) key(map[i]);
+    if (hit(0)) key(G.world && G.zoneIn ? 'Enter' : 'KeyR');
+  } else if (ov){                                                                                   /* in a menu */
+    PAD.sx=PAD.th=PAD.tk=0; PAD.fire=false;
+    const els=[...ov.querySelectorAll('button:not(:disabled), .card')].filter(e=>e.offsetParent!==null), mid=e=>{ const r=e.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; };
+    const focus=e=>{ if (PAD.foc && PAD.foc!==e) PAD.foc.classList.remove('padf'); PAD.foc=e; if (e){ e.classList.add('padf'); PAD.at=mid(e); try{ e.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(_){ } } };
+    if (els.length && (!PAD.foc || !els.includes(PAD.foc))){ let best=ov.querySelector('button.go')||els[0]; if (PAD.at){ let bd=1e9; for (const e of els){ const m=mid(e), d=Math.hypot(m[0]-PAD.at[0],m[1]-PAD.at[1]); if (d<bd){ bd=d; best=e; } } } if (els.includes(best)) focus(best); else focus(els[0]); }
+    let dx=(b(15)?1:0)-(b(14)?1:0), dy=(b(13)?1:0)-(b(12)?1:0); const ax=dz(gp.axes[0]), ay=dz(gp.axes[1]); if (!dx && !dy){ if (Math.abs(ax)>.55 && Math.abs(ax)>=Math.abs(ay)) dx=Math.sign(ax); else if (Math.abs(ay)>.55) dy=Math.sign(ay); }
+    if (!dx && !dy) PAD.navT=0;
+    else if (now>PAD.navT && PAD.foc){ PAD.navT=now+(PAD.navT?170:330); const o=mid(PAD.foc); let best=null, bs=1e9;
+      for (const e of els){ if (e===PAD.foc) continue; const m=mid(e), u=(m[0]-o[0])*dx+(m[1]-o[1])*dy, v=Math.abs((m[0]-o[0])*dy)+Math.abs((m[1]-o[1])*dx); if (u<6) continue; const sc=u+v*2.6; if (sc<bs){ bs=sc; best=e; } }
+      if (best) focus(best); }
+    const det=document.getElementById('detail'), sy=dz(gp.axes[3]); if (sy && det && ov.id==='garage') det.scrollTop+=sy*22;
+    if (hit(0) && PAD.foc) PAD.foc.click();
+    if (hit(1)){ const cl=ov.querySelector('#crClose,#ctClose,#svClose'); if (cl) cl.click(); }
+    if (hit(9)){ const go=ov.querySelector('button.go'); if (go && !go.disabled) go.click(); }
+  }
+  for (let i=0;i<gp.buttons.length;i++) PAD.prev[i]=b(i);
+}
 let last = performance.now();
 function frame(now){
+  padPoll(now); if (!G) garage3D(now);
   const dt = Math.min(.033,(now-last)/1000); last=now;
   if (G && !G.paused) update(dt);
   draw();
