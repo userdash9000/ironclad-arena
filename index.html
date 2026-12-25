@@ -5020,6 +5020,17 @@ function tank3(S,wreck){
           for (let i=0;i<n;i++){ const a=x0+w*i/n, b=x0+w*(i+1)/n-.012; hm.quad([a,yb,zz],[b,yb,zz],[b,yt,zz],[a,yt,zz],cm(base,i%2?.86:.78),[0,0,s]); } }
       } } }
   else if (lk.skirts) for (const s of [1,-1]) for (let i=0;i<5;i++){ const a=-DM.L*.8+i*DM.L*.33; hm.quad([a,.4*u,s*zo],[a+DM.L*.31,.4*u,s*zo],[a+DM.L*.31,fh,s*zo],[a,fh,s*zo],cm(base,i%2?.86:.78),[0,0,s]); }
+  /* things every vehicle carries: headlamps in their guards, tail lamps, towing eyes on the bow and stern plates, a tow cable hung along the hull side */
+  if (!wreck){ const lamp=[.86,.85,.75,1], hasI=HM && (HM.fe||[]).concat(HM.f).some(f=>f[0].toLowerCase()==='i'), Lh=xb-xs;
+    if (!hasI) for (const s of [1,-1]){ const x=xb-Math.min(.34*u,Lh*.1), z=s*Math.max(.25*u,hw(x)*.72), y=surf(x,z);
+      hm.cyl([x-.03*u,y+.1*u,z],[x+.1*u,y+.1*u,z],.062*u,.062*u,8,cm(base,.6),lamp,cm(base,.5));
+      hm.beam([x+.1*u,y-.01,z-.09*u],[x+.1*u,y+.2*u,z-.09*u],.012*u,cm(base,.55)); hm.beam([x+.1*u,y-.01,z+.09*u],[x+.1*u,y+.2*u,z+.09*u],.012*u,cm(base,.55)); hm.beam([x+.1*u,y+.2*u,z-.09*u],[x+.1*u,y+.2*u,z+.09*u],.012*u,cm(base,.55)); }
+    for (const s of [1,-1]){ const z=s*hw(xs+.04*u)*.8, y=Math.min(side(xs),fh)-.1*u; hm.box(xs-.03*u,y-.035*u,z-.06*u,xs+.01*u,y+.035*u,z+.06*u,[.5,.07,.05,1]); }
+    { const zt2=Math.max(.05,Math.min(zin-.01,ymax))*.6, A=[xb,prof(xb)], B=[xb-(D.lf||.5)*u,gc], C=[xs+(D.lr===undefined?.3:D.lr)*u,gc], E=[xs,Math.min(prof(xs),fh+.2*u)];
+      const fx2=A[0]+(B[0]-A[0])*.45, fy2=A[1]+(B[1]-A[1])*.45, rx2=C[0]+(E[0]-C[0])*.55, ry2=C[1]+(E[1]-C[1])*.55;
+      for (const s of [1,-1]){ hm.box(fx2-.02*u,fy2-.055*u,s*zt2-.025*u,fx2+.11*u,fy2+.055*u,s*zt2+.025*u,stl); hm.box(rx2-.11*u,ry2-.055*u,s*zt2-.025*u,rx2+.02*u,ry2+.055*u,s*zt2+.025*u,stl); } }
+    { const cab=[.17,.16,.15,1], x0=xs+Lh*.22, x1c=xb-Lh*.3, n=7, pt=i=>{ const x=x0+(x1c-x0)*i/n; return [x,Math.min(side(x),fh)-.07*u-Math.sin(i/n*Math.PI)*.035*u,hw(x)+.016*u]; };
+      for (let i=0;i<n;i++) hm.beam(pt(i),pt(i+1),.016*u,cab); for (const q of [pt(0),pt(n)]) hm.cyl([q[0],q[1],q[2]-.012*u],[q[0],q[1],q[2]+.012*u],.045*u,.045*u,8,cab,cab,cab); } }
   /* turret: walls from the traced outline, drawn in at the roof where the real one is; mantlet, stowage bin and cupola stand proud */
   const tm=new MB(), tx=new MB(), tY=prof(DM.off), UT=(x,z)=>[(x/1.7+1)/2,(z/1.7+1)/2], tp=S.casemate?null:(TM&&TM.d==='mg'?[[1,0],[1,.35]]:D.t||T3._d.t), tH=tp?tp[tp.length-1][1]*u:0;
   let ring=null, kD=1, dt=null, gx0=.3, gy=tH*.5;
@@ -5044,6 +5055,13 @@ function tank3(S,wreck){
         for (let i=0;i<10;i++){ const a=P[i], b=P[(i+1)%10]; tx.tri([px,tH+hc+.003,pz],[a[0],tH+hc+.003,a[1]],[b[0],tH+hc+.003,b[1]],W1,[0,1,0],UT(px,pz).concat(UT(a[0],a[1]),UT(b[0],b[1]))); }
         if (!wreck){ const aS=cu[1]<0?-1:1, zx=Math.max.apply(null,ring.map(q=>q[1])), xr=Math.min.apply(null,ring.map(q=>q[0])), ax=c0+(xr-c0)*.7, az=-aS*zx*.5;
           tm.beam([ax,tH,az],[ax-.12*u,tH+1.4*u,az],.009,[.05,.05,.05,1]);
+          { const scl=y=>{ const h=y/u; for (let i=1;i<tp.length;i++) if (h<=tp[i][1]){ const a=tp[i-1], b=tp[i]; return a[0]+(b[0]-a[0])*(h-a[1])/Math.max(1e-6,b[1]-a[1]); } return tp[tp.length-1][0]; };
+            const xf=Math.max.apply(null,ring.map(q=>q[0])), yr=tH*.62, sr=scl(yr), rc=cm(base,.58);                               /* grab rails along the turret sides, standing off the wall on short posts */
+            for (const sg of [1,-1]){ const pts=ring.filter(q=>q[1]*sg>zx*.3 && q[0]<c0+(xf-c0)*.3 && q[0]>xr+(c0-xr)*.2).sort((a,b)=>a[0]-b[0]); if (pts.length<2) continue;
+              const W=q=>[c0+(q[0]-c0)*sr,yr,q[1]*sr], O=q=>{ const w=W(q); return [w[0],yr,w[2]+sg*.045*u]; };
+              for (let i=0;i<pts.length-1;i++) tm.beam(O(pts[i]),O(pts[i+1]),.011*u,rc); for (const q of [pts[0],pts[pts.length-1],pts[pts.length>>1]]) tm.beam(W(q),O(q),.011*u,rc); }
+            if (!TM.bin){ const yt=tH*.6, st=scl(yt), xt=c0+(xr-c0)*st-.075*u, wz=zx*st*.62, tc=[.34,.32,.23,1];                    /* a rolled tarpaulin strapped across the back of the turret */
+              tm.cyl([xt,yt,-wz],[xt,yt,wz],.075*u,.075*u,8,tc,cm(tc,.8),cm(tc,.8)); for (const z of [-wz*.55,wz*.55]) tm.cyl([xt,yt,z-.02*u],[xt,yt,z+.02*u],.082*u,.082*u,8,[.12,.11,.1,1]); } }
           if (lk.aamg){ const mx=px+.1*kD, mz=cu[1]?pz-.02*kD:.2*kD, my=tH+hc+.16*u; tm.cyl([mx,tH,mz],[mx,my,mz],.022*u,.022*u,5,dk);
             tm.cyl([mx-.2*u,my,mz],[mx+.25*u,my,mz],.04*u,.04*u,6,[.12,.13,.14,1],[.05,.05,.05,1],[.05,.05,.05,1]); tm.cyl([mx+.25*u,my,mz],[mx+.9*u,my,mz],.02*u,.016*u,6,[.07,.07,.08,1],[.01,.01,.01,1]);
             tm.box(mx-.05*u,my-.12*u,mz+.05*u,mx+.15*u,my+.02*u,mz+.17*u,[.17,.19,.16,1]); } } }
@@ -5072,6 +5090,7 @@ function tank3(S,wreck){
     if (GM.cl){ const c=GM.cl; gb.cyl([gx0,gy,0],[gx0+c[0]*u*1.1,gy,0],c[1]*u*.55,c[2]*u*.55,10,cm(base,.8)); }
     if (GM.co){ const c=GM.co, r=Math.max(.017,c[2]*.6*u); gb.cyl([gx0,gy,c[0]*u],[x1-c[1]*u,gy,c[0]*u],r,r,8,gcol,bore); } }
   else gb.cyl([gx0,gy,0],[x1,gy,0],S.barW*.3,S.barW*.26,10,gcol,bore);
+  if (TM && dt!=='mg' && !wreck && TM.mw){ const cz=-TM.mw*u*.62, xe=TM.f*u+TM.mt*u*.65+.2*u; if (xe>gx0) gb.cyl([gx0,gy+.02*u,cz],[xe,gy+.02*u,cz],.02*u,.016*u,6,[.08,.08,.09,1],bore); }      /* coaxial machine gun beside the main gun */
   return V3.tank[key]={run:rg.done(),trk,tile,TL,hull:hm.done(),hullT:ht.done(),tur:tm.done(),turT:tx.done(),gun:gb.done(),sp,tY,off:DM.off,offY:DM.offY,gx:gx0,gy};
 }
 /* a vehicle's own frame on the slope it stands on */
