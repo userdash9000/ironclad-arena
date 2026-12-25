@@ -5256,6 +5256,37 @@ function roadPts(r){ const P=[]; let cx=0, cy=0;
       lineTo(x,y){ const n=Math.max(1,Math.ceil(Math.hypot(x-cx,y-cy)/20)); for (let i=1;i<=n;i++) P.push([cx+(x-cx)*i/n,cy+(y-cy)*i/n]); cx=x; cy=y; },
       bezierCurveTo(a,b,c,d,x,y){ const N=clamp(Math.ceil((Math.hypot(a-cx,b-cy)+Math.hypot(c-a,d-b)+Math.hypot(x-c,y-d))/40),60,1500); for (let i=1;i<=N;i++){ const t=i/N, q=1-t; P.push([q*q*q*cx+3*q*q*t*a+3*q*t*t*c+t*t*t*x,q*q*q*cy+3*q*q*t*b+3*q*t*t*d+t*t*t*y]); } cx=x; cy=y; } });
   return P; }
+/* the roads are laid as ribbons of their own over the ground, so the edge of the tarmac, the painted lines and the cracks stay sharp however close the eye comes */
+function roads3(){ if (V3.rd) for (const c of V3.rd) gl.deleteBuffer(c.m.b); V3.rd=[]; V3.rdG=G; V3.rdT=TH.id; const Q=roadLook(), T=TH;
+  { const c=document.createElement('canvas'); c.width=256; c.height=512; const x=c.getContext('2d'); let sd=9173; const R=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }, rr=(a,b)=>a+R()*(b-a);
+    if (Q.paved){
+      x.fillStyle=T.road[1]; x.globalAlpha=.9; x.fillRect(14,0,228,512); x.globalAlpha=1;                              /* gravel shoulder, breaking up toward the grass */
+      for (let i=0;i<900;i++){ const lf=R()<.5, px=lf?rr(2,30):rr(226,254); x.fillStyle=R()<.5?shade(T.road[1],rr(.7,1.25)):shade(T.road[2],rr(.8,1.2)); x.globalAlpha=rr(.4,1); x.fillRect(px,rr(0,512),rr(1,4),rr(1,4)); }
+      x.globalAlpha=1; x.fillStyle=Q.asph; x.fillRect(28,0,200,512);
+      for (let i=0;i<220;i++){ const lf=R()<.5; x.fillStyle=lf?Q.asph:T.road[1]; const yy=rr(0,512), d=rr(1,5); x.beginPath(); x.ellipse(lf?(R()<.5?28:228):(R()<.5?28:228),yy,d,rr(2,9),0,0,TAU); x.fill(); }      /* the edge of the tarmac is ragged */
+      for (let i=0;i<5200;i++){ const g=rr(0,1); x.fillStyle=g<.5?'rgba(0,0,0,'+rr(.05,.22).toFixed(2)+')':'rgba(255,255,255,'+rr(.03,.13).toFixed(2)+')'; x.fillRect(rr(28,228),rr(0,512),rr(.8,2.4),rr(.8,2.4)); }      /* stone in the mix */
+      for (const u of [62,98,158,194]){ const g=x.createLinearGradient(u-15,0,u+15,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.075)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(u-15,0,30,512); }      /* wheel paths polished paler */
+      for (const u of [80,176]){ const g=x.createLinearGradient(u-9,0,u+9,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.5,'rgba(0,0,0,.13)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(u-9,0,18,512); }                              /* oil down the middle of each lane */
+      for (let i=0;i<2;i++){ const px=rr(44,150), py=rr(30,400), pw=rr(22,40), ph=rr(30,70); x.fillStyle='rgba(18,18,20,'+rr(.1,.18).toFixed(2)+')'; x.fillRect(px,py,pw,ph); x.strokeStyle='rgba(8,8,9,.32)'; x.lineWidth=1.2; x.strokeRect(px,py,pw,ph); }      /* patches of newer tarmac */
+      x.fillStyle=Q.line; for (const u of [36,220]) for (let yy=0;yy<512;yy+=6) if (R()>.1){ x.globalAlpha=rr(.5,.85); x.fillRect(u-2.5+rr(-.4,.4),yy,5,6.2); }                                             /* edge lines, worn */
+      for (let k=0;k<3;k++) for (let yy=0;yy<71;yy+=4){ x.globalAlpha=rr(.6,.9); x.fillRect(124+rr(-.4,.4),k*171+yy,8,4.2); } x.globalAlpha=1;                                                            /* centre dashes */
+      for (let i=0;i<9;i++){ let px=rr(34,222), py=rr(10,440); x.strokeStyle='rgba(8,8,9,'+rr(.45,.8).toFixed(2)+')'; x.lineWidth=rr(.9,2); x.beginPath(); x.moveTo(px,py); const along=R()<.6; for (let j=0;j<9;j++){ px=clamp(px+(along?rr(-5,5):rr(6,16)),30,226); py=Math.min(505,py+(along?rr(5,11):rr(-4,4))); x.lineTo(px,py); } x.stroke(); }      /* cracks, some sealed with tar */
+      for (let i=0;i<40;i++){ x.fillStyle='rgba(60,48,34,'+rr(.05,.14).toFixed(2)+')'; x.beginPath(); x.ellipse(R()<.5?rr(28,60):rr(196,228),rr(0,512),rr(4,14),rr(8,30),0,0,TAU); x.fill(); } }      /* dirt carried on from the verge */
+    else { const g=x.createLinearGradient(0,0,256,0), cc=c3(T.road[1]), rgba=a=>'rgba('+(cc[0]*255|0)+','+(cc[1]*255|0)+','+(cc[2]*255|0)+','+a+')'; g.addColorStop(0,rgba(0)); g.addColorStop(.2,rgba(.85)); g.addColorStop(.8,rgba(.85)); g.addColorStop(1,rgba(0)); x.fillStyle=g; x.fillRect(0,0,256,512);      /* an unmade track: two ruts worn by wheels, loose stones, a firmer crown between */
+      for (const u of [84,172]){ const g2=x.createLinearGradient(u-22,0,u+22,0); g2.addColorStop(0,'rgba(0,0,0,0)'); g2.addColorStop(.5,'rgba(30,22,14,.34)'); g2.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g2; x.fillRect(u-22,0,44,512); }
+      for (let i=0;i<2600;i++){ const px=128+rr(-1,1)*rr(0,1)*110; x.fillStyle=R()<.5?'rgba(0,0,0,'+rr(.06,.2).toFixed(2)+')':'rgba(255,245,225,'+rr(.05,.2).toFixed(2)+')'; x.fillRect(px,rr(0,512),rr(1,3.4),rr(1,3)); }
+      for (const u of [84,172]) for (let i=0;i<26;i++){ x.fillStyle='rgba(20,15,10,'+rr(.08,.2).toFixed(2)+')'; x.beginPath(); x.ellipse(u+rr(-8,8),rr(0,512),rr(3,8),rr(10,34),0,0,TAU); x.fill(); } }
+    V3.rdC=c; }
+  const up=[0,1,0], w=[1,1,1,1], OF=[-37,-18.5,0,18.5,37], STEP=22;
+  for (const r of M.roads){ const P=roadPts(r); if (P.length<2) continue; const S=[]; let acc=0, dist=0; S.push([P[0][0],P[0][1],0]);
+    for (let i=1;i<P.length;i++){ const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); acc+=d; dist+=d; if (acc>=STEP || i===P.length-1){ acc=0; S.push([P[i][0],P[i][1],dist]); } }
+    const row=i=>{ const a=S[Math.max(0,i-1)], b=S[Math.min(S.length-1,i+1)], l=Math.hypot(b[0]-a[0],b[1]-a[1])||1, nx=-(b[1]-a[1])/l, ny=(b[0]-a[0])/l, q=S[i]; return OF.map(o=>{ const x=q[0]+nx*o, y=q[1]+ny*o; return [x,HGm(clamp(x,0,WW),clamp(y,0,WH))+.75,y]; }); };
+    let mb=null, cnt=0, sx=0, sy=0, prev=null; const flush=()=>{ if (mb && cnt){ V3.rd.push({m:mb.done(),x:sx/cnt,y:sy/cnt}); } mb=null; cnt=0; sx=sy=0; };
+    for (let i=0;i<S.length;i++){ const q=S[i], ok=q[0]>-40 && q[1]>-40 && q[0]<WW+40 && q[1]<WH+40 && Math.abs(q[0]-riverX(q[1]))>RWID+6 && !onBridge(q[0],q[1]) && !inPond(q[0],q[1],6);
+      if (!ok){ prev=null; continue; } const cur=row(i);
+      if (prev){ if (!mb) mb=new MB(); const v0=S[i-1][2]/144, v1=q[2]/144; for (let k=0;k<4;k++) mb.quad(prev[k],prev[k+1],cur[k+1],cur[k],w,up,[k/4,v0,(k+1)/4,v0,(k+1)/4,v1,k/4,v1]); cnt++; sx+=q[0]; sy+=q[1]; if (cnt>=40) flush(); }
+      prev=cur; }
+    flush(); } }
 function scene3(){
   const sky=V3.sky, night=TH.id==='night', ash=TH.id==='ash', mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,1];
   for (const k of ['dome','cloudM','hillM','apron','water','deco','grass']) if (V3[k]){ gl.deleteBuffer(V3[k].b); V3[k]=null; }
@@ -5381,6 +5412,10 @@ function draw3D(){
   gl.uniformMatrix4fv(U.uVP,false,VP); gl.uniform3f(U.uL,-.45,.8,-.4); gl.uniform3f(U.uEye,eye[0],eye[1],eye[2]); gl.uniform2f(U.uFogR,1000,3300); gl.uniform3f(U.uFog,sky[0],sky[1],sky[2]); gl.uniform1i(U.uS,0); gl.activeTexture(gl.TEXTURE0);
   V3.wNear=Math.abs(eye[0]-riverX(eye[2]))<1700; V3.fogK={night:1.5,ash:1.7,jungle:1.4,desert:.45,coast:.8,factory:1.3}[TH.id]||(TH.snow?1.5:1);
   sky3(eye,now); dm(V3.apron,m4.id,{flat:1,d:['concrete_floor_worn_001',1,1/120,.8,.5]}); const nearT=ground3d(eye,fwd,asp,high);
+  { if (V3.rdG!==G || V3.rdT!==TH.id) roads3(); const rt=tex3(V3.rdC,true), rr2=high?2600:3600, pv=!{desert:1,jungle:1,winter:1,ash:1}[TH.id];
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2,-3);
+    for (const c of V3.rd) if ((c.x-eye[0])*(c.x-eye[0])+(c.y-eye[2])*(c.y-eye[2])<rr2*rr2) dm(c.m,m4.id,{tex:rt,d:[pv?'asphalt_02':'brown_mud_dry',2,1/26,pv?.5:.6,.5]});
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); }
   dm(V3.bm,m4.id,{tex:V3.at,d:['concrete_wall_003',2,1/70,.5,.55]}); if (V3.fc){ const fr=high?3400:6200; for (const c of V3.fc.values()) if ((c.x-eye[0])*(c.x-eye[0])+(c.y-eye[2])*(c.y-eye[2])<fr*fr) dm(c.m,m4.id,{tex:V3.ft,d:V3.dFac}); } dm(V3.hm,m4.id,{tex:V3.at,d:['corrugated_iron',2,1/30,.6,.7]}); dm(V3.deco,m4.id,{}); if (V3.brC){ dm(V3.brC,m4.id,{d:['concrete_wall_003',2,1/60,.55,.6]}); dm(V3.brS,m4.id,{d:['rusty_metal_02',2,1/24,.5,.7,null,null,.3]}); }
   { const bl=tex3(V3.bladeT); for (const t of nearT){ if (t.dm) dm(t.dm,m4.id,{d:V3.dRock}); if (t.bm) dm(t.bm,m4.id,{d:V3.dLeaf,sss:.6}); if (t.gi) R3.showInst(t.gi); } }
   /* soft shadows under the vehicles, before anything stands on them */
