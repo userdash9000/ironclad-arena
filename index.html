@@ -139,6 +139,7 @@
       <tr><td>Fire</td><td>Click, Space, E or K</td><td>Right trigger (RT)</td></tr>
       <tr><td>Change shell</td><td>X</td><td>B</td></tr>
       <tr><td>Rocket salvo</td><td>R</td><td>A</td></tr>
+      <tr><td>TOW missile (after 4 tank kills; the Bradley has it from the start)</td><td>C, then steer it with your aim</td><td>Press right stick</td></tr>
       <tr><td>Airstrike</td><td>Q</td><td>X</td></tr>
       <tr><td>Artillery</td><td>G</td><td>Y</td></tr>
       <tr><td>Auto-aim / auto-fire</td><td>T / F</td><td>LB / RB</td></tr>
@@ -219,6 +220,9 @@ const TANKS = [
   {id:'chieftain', name:'Chieftain Mk 5', nation:'UK', year:1972, cls:'Main battle tank', gunName:'120 mm L11A5 rifled', wt:55, cost:4500,
    kmh:43, hp:460, armor:[160,80,60], dmg:118, pen:200, rld:2.2, turn:1.3, trav:1.4, size:23, color:'#4c583a', barL:2.7, barW:.22,
    desc:'The best-armed and best-protected tank of the 1970s: a 120 mm rifled gun in a sharply sloped turret with no mantlet. The engine is its weakness, so it is slow.'},
+  {id:'bradley', name:'M2A2 Bradley', nation:'USA', year:1988, cls:'Infantry fighting vehicle', gunName:'25 mm M242 Bushmaster', wt:30, cost:5000, modern:true,
+   kmh:61, hp:300, armor:[65,30,20], dmg:16, pen:60, rld:.35, turn:2.1, trav:2.6, size:19, color:'#a39674', barL:1.4, barW:.1, towCd:10, towMax:2,
+   desc:'An infantry carrier with a 25 mm chain gun that never seems to stop firing. It shreds light vehicles and infantry but cannot get through the front of a tank, and its own armor only keeps out autocannons. Its twin TOW launcher starts every battle with two missiles ready, and they kill what the gun cannot.'},
   {id:'t72', name:'T-72B', nation:'USSR', year:1985, cls:'Main battle tank', gunName:'125 mm 2A46M smoothbore', wt:44, cost:8000, modern:true,
    kmh:60, hp:480, armor:[250,85,55], dmg:145, pen:265, rld:2.3, turn:1.8, trav:1.8, size:21, color:'#4f5c3b', barL:2.5, barW:.2,
    desc:'The Cold War\'s standard Soviet tank: a 125 mm gun with an autoloader in a low hull covered with reactive armor bricks. Nearly a T-90 for less money.'},
@@ -298,7 +302,7 @@ const ENEMY = {
 };
 const kmh2px = k => 60 + k*1.6;
 const GS0 = Math.min(1.5, Math.max(1, window.devicePixelRatio||1));   /* terrain resolution */
-{ const M={centurion:'roundel',chieftain:'roundel',m60:'star',leopard1:'cross',sherman:'star',hellcat:'star',t34:'redstar',firefly:'roundel',panther:'cross',tiger:'cross',jagdpanther:'cross',stuart:'star',pershing:'star',cromwell:'roundel',churchill:'roundel',su100:'redstar',kingtiger:'cross',leopard2:'cross',leopard2a7:'cross',pt76:'redstar',t10:'redstar',t64:'redstar',amx30:'roundel',abrams:'star',lvt:'star',pz4:'cross',stug:'cross',kv1:'redstar'};
+{ const M={bradley:'star',centurion:'roundel',chieftain:'roundel',m60:'star',leopard1:'cross',sherman:'star',hellcat:'star',t34:'redstar',firefly:'roundel',panther:'cross',tiger:'cross',jagdpanther:'cross',stuart:'star',pershing:'star',cromwell:'roundel',churchill:'roundel',su100:'redstar',kingtiger:'cross',leopard2:'cross',leopard2a7:'cross',pt76:'redstar',t10:'redstar',t64:'redstar',amx30:'roundel',abrams:'star',lvt:'star',pz4:'cross',stug:'cross',kv1:'redstar'};
   ENEMY.how={id:'e_mhow', name:'D-30 howitzer', hp:130, kmh:0, turn:0, trav:.8, dmg:0, pen:0, rld:8, range:0, r:17, color:'#56613f', coins:55, armor:[20,5,5], barL:1.6, barW:.16, static:true, pit:true, arty:true, salvo:2};
   ENEMY.mhow={name:'D-30 howitzer', hp:150, kmh:0, turn:0, trav:.8, dmg:0, pen:0, rld:6.5, range:0, r:17, color:'#56613f', coins:80, armor:[20,5,5], barL:1.7, barW:.15, static:true, pit:true, arty:true, salvo:3};
   ENEMY.spg={id:'e_2s1', name:'2S1 Gvozdika', hp:260, kmh:60, turn:1.6, trav:1.0, dmg:0, pen:0, rld:7, range:0, r:19, color:'#56613f', coins:120, armor:[20,15,10], barL:1.9, barW:.17, arty:true, salvo:3};
@@ -308,6 +312,7 @@ const GS0 = Math.min(1.5, Math.max(1, window.devicePixelRatio||1));   /* terrain
   ENEMY.cmd={id:'e_cmd', name:'BTR-50PU command post', hp:170, kmh:44, turn:2.0, trav:2.0, dmg:0, pen:0, rld:9, range:0, r:17, color:'#5a6444', coins:150, armor:[14,8,8], barL:.9, barW:.09, c2:true, sup:true, keep:0, xm:{k:'mast',hull:1,p:[-1.9,1.95]}};
   ENEMY.jam={id:'e_jam', name:'R-330 jamming station', hp:150, kmh:44, turn:2.0, trav:2.0, dmg:0, pen:0, rld:9, range:0, r:17, color:'#56613f', coins:150, armor:[14,8,8], barL:.9, barW:.09, jam:true, sup:true, keep:0, xm:{k:'mast',hull:1,p:[-1.9,1.95]}};
   ENEMY.spg.sup=true; ENEMY.spg.keep=800;
+  TANKS.find(t=>t.id==='bradley').xm={k:'m2',p:[0,0],gun:1};
   TANKS.find(t=>t.id==='leopard2').xm={k:'leo2',p:[0,0],gun:1}; TANKS.find(t=>t.id==='leopard2a7').xm={k:'leo2',p:[0,0],gun:1,v:7};
   for (const t of TANKS) t.mark=M[t.id]; for (const k in ENEMY) ENEMY[k].mark=null; ENEMY.boss.isBoss=true; for (const k in ENEMY) ENEMY[k].id=ENEMY[k].id||'e_'+k;
   for (const t of TANKS) if (t.id==='panther'||t.id==='jagdpanther') t.camo=true;  for (const t of TANKS) if (['kingtiger','leopard2','leopard2a7','k2','t90','pz4','stug','t72','armata','leclerc'].includes(t.id)) t.camo=true;
@@ -1182,6 +1187,12 @@ const hullG=q=>{ const L=q.L/2, W=q.W/2, yi=W-q.tw-.05, yb=q.full?W-.03:yi, nose
     gun:{t:[[0,.16],[.3,.16],[.32,.2],[5.4,.21]], e:[2.6,.75,.3], m:1}, dim:[7.5,3.6,10.8,.44,1],
     hull:{L:7.5,W:3.6,tw:.6,nose:.35,bow:.7,gl:1.6,drv:.5,ed:2.8,sk:6,nobox:true}, trk:{w:.6,p:.17,k:'pad2',n:'double-pin, rubber pads'},
     t3:{p:[[0,.88],[.22,1.45],[.6,1.5],[.63,1.62],[1,1.62]],gc:.45,lf:.75,w:[6,.36,'r',3],tt:1.0,t:[[.95,0],[1,.25],[1,.55],[.96,.78]]} });
+  D('bradley',{ look:{cf:.25,cr:.06,deck:'louvres',tur:'box',skirts:true,nomg:true,modern:true},       /* M2A2: engine front right, driver front left, tall flat-sided hull under skirts, small two-man turret right of centre */
+    tur:{o:[1.05,.5, .8,.88, -.75,.98, -1.15,.8], r:.12, d:'box', f:1.05, mw:.3, mt:.22, cu:[-.3,.2,.15]},
+    gun:{t:[[0,.05],[1.5,.07],[1.52,.11],[2.4,.12]], b:['slot',.2,.085], st:1}, dim:[6.55,3.28,-2.75,.5,1,.18],
+    hull:{L:6.55,W:3.28,tw:.533,nose:.35,bow:.85,gl:2.0,drv:-.75,eng:'f',sk:6,full:true}, trk:{w:.533,p:.152,k:'pad2',n:'T157 steel, rubber pads'},
+    t3:{p:[[0,1.05],[.05,1.25],[.3,1.98],[1,2.02]],gc:.45,lf:.8,w:[6,.305,'f',3],tt:.92,t:[[1,0],[.96,.35],[.86,.62]]} });
+  HULLM.bradley.fe[0][3]=1.3;                                    /* the flat top edge stops where the glacis starts to slope */
   for (const [a,b] of [['t64','e_t80'],['t10','e_t10'],['pt76','e_pt76'],['leopard2a7','leopard2'],['e_t62','t62'],['e_t54','e_t55'],['e_t64','e_t80'],['e_bmp1','e_bmp']]){ LOOK[a]=LOOK[b]; if (TURM[b]) TURM[a]=TURM[b]; GUNM[a]=GUNM[b]; DIM[a]=DIM[b]; HULLM[a]=HULLM[b]; TRK[a]=TRK[b]; COLDW[a]=b; }
   LOOK.e_t64=Object.assign({},LOOK.e_t80,{era:false}); GUNM.e_bmp1={t:[[0,.085],[1.5,.1]]}; DIM.e_bmp1=[6.74,2.94,-1.9,.52,1]; }
 LOOK.kv1={cf:.2, cr:.15, deck:'mesh', tur:'hex', nomg:true};
@@ -2065,7 +2076,7 @@ function nextShell(){
   G.shellI=(G.shellI+1)%G.ammo.length; const id=G.ammo[G.shellI]; save.shell=id; persist();
   G.p.cd=Math.max(G.p.cd,G.s.rld*.6); G.msg='LOADING '+SHELLS[id].name.toUpperCase(); G.msgT=1.2; sfx(300,.12,'square',.04);
 }
-const ARENA = () => TANKS.filter(t=>t.id!=='centurion');
+const ARENA = () => TANKS.filter(t=>t.id!=='centurion' && t.id!=='bradley');      /* rounds are saved by number, so a tank added mid-list must stay out or everyone's progress shifts */
 if (!save.av) save.av=2;
 if (false){
   if (save.arena){ const old=['stuart','t34','lvt','cromwell','hellcat','firefly','churchill','panther','su100','tiger','pershing','jagdpanther','kingtiger','t90','challenger2','leopard2','abrams'];
@@ -2196,7 +2207,7 @@ function renderGarage(){
            return '<span style="flex-basis:100%;color:#8d917a;font-size:12px"><b style="color:#c9cdb2">CREW</b> <b style="color:#d9c66a">'+RANKS[rk][0]+'</b> &middot; '+(save.xp||0)+' experience'+(nx?' &middot; '+nx[0]+' at '+nx[1]:'')+' &middot; reload &minus;'+rk*2+'%, gun spread &minus;'+rk*3+'%'+(mc?' &middot; medals: '+mc:'')+'</span>'; })()+'</div>'; }
   h += '<div class="hint"><b style="color:#c9cdb2">Drive</b> W/S throttle · A/D turn the hull &nbsp; <b style="color:#c9cdb2">Aim</b> mouse, or ← → to traverse the turret &nbsp; <b style="color:#c9cdb2">Fire</b> click, Space, ↑, Shift or E<br>'
      + 'On a laptop touchpad, turn on auto-fire and auto-aim, or aim with the arrow keys: touchpads ignore taps while keys are held.<br>'
-     + '<b style="color:#c9cdb2">Support</b> R rocket salvo · Q airstrike · G artillery, aimed where you are aiming &nbsp; F auto-fire · T auto-aim · P pause<br>Shells bounce off armor they cannot penetrate: hit sides and rear. The river can only be crossed at the bridges.<br><b style="color:#c9cdb2">To win</b> capture points A, B and C by holding them clear of enemies, then destroy the command bunker across the river. <br><b style="color:#c9cdb2">Earning coins</b> kills (more for rear hits, long shots and streaks) · supply crates · salvaging wrecks · income from held points · bonus contracts · finishing fast. Missions won: '+((save.mission||1)-1)+'</div></div>';
+     + '<b style="color:#c9cdb2">Support</b> R rocket salvo · Q airstrike · G artillery, aimed where you are aiming &nbsp; C TOW missile, unlocked by destroying 4 tanks in a battle (the Bradley always carries it): it flies where you aim &nbsp; F auto-fire · T auto-aim · P pause<br>Shells bounce off armor they cannot penetrate: hit sides and rear. The river can only be crossed at the bridges.<br><b style="color:#c9cdb2">To win</b> capture points A, B and C by holding them clear of enemies, then destroy the command bunker across the river. <br><b style="color:#c9cdb2">Earning coins</b> kills (more for rear hits, long shots and streaks) · supply crates · salvaging wrecks · income from held points · bonus contracts · finishing fast. Missions won: '+((save.mission||1)-1)+'</div></div>';
   $('#detail').innerHTML = h;
   drawTank($('#pv').getContext('2d'),205,140,-.45,-.25,t,t.size*3.4); V3.pvT=t;
 }
@@ -2261,6 +2272,7 @@ addEventListener('keydown', e=>{ if (e.target && /^(INPUT|TEXTAREA)$/.test(e.tar
     if (e.code==='Enter' && G.world && G.zoneIn && !G.paused){ useZone(G.zoneIn); return; }
     if (e.code==='KeyX' && !G.won && !G.paused) nextShell();
     if (e.code==='KeyR') callSupport('rkt');
+    if (e.code==='KeyC') fireTow();
     if (e.code==='KeyQ') callSupport('air');
     if (e.code==='KeyG') callSupport('art');
     if (e.code==='KeyF'){ save.auto=!save.auto; persist(); G.msg='AUTO-FIRE '+(save.auto?'ON':'OFF'); G.msgT=1.2; }
@@ -2560,7 +2572,7 @@ function startBattle(ar, world){
     p:{x:WW/2,y:WH/2,px:WW/2,py:WH/2,r:t.size,hull:-Math.PI/2,tur:-Math.PI/2,v:0,hp:s.hp,armor:s.armor,cd:0,hit:0,recoil:0,disp:.01,odo:0,mg:0,side:0},
     bul:[], en:[], al:[], inf:[], fx:[], pk:[], wrecks:[], planes:[], sched:[], marks:[], obs, trees:genTrees(obs).filter(t=>!inPond(t.x,t.y,10) && streamD(t.x,t.y)>24 && !(M.mts||[]).some(q=>(t.x-q[0])*(t.x-q[0])+(t.y-q[1])*(t.y-q[1])<q[2]*.5)),
     wave:0, queue:[], spawnT:0, active:false, between:3, world:WORLD, zones:[], zoneIn:null, heat:0, patrolT:10, wantedT:5, clearT:0, reT:0, ammo:Object.keys(SHELLS).filter(id=>save.shells[id]), shellI:0, helis:[], shells:[], boss:null, bossOn:false, arena:ar, amph:!!t.amph||eq.includes('snorkel'), dmgK:eq.includes('plate')?.8:1, mag:eq.includes('magnet')?110:0, parts:eq.filter(id=>PARTS[id].act).map(id=>({id,cd:0})), mines:[], boostT:0, smokeT:0, rapidT:0, flareT:0, hurtAt:-99, coinK:eq.includes('salv')?1.15:1, smokeAt:[0,0], mission:curMission(), def:missionDef(curMission()), briefT:7, era:t.modern?'modern':'ww2', xo:[], trenches:[], time:0, streak:0, lastKill:-99, hitInfo:null, crates:[], dropT:30, incT:6, jobs:[], caps:[], hq:obs.find(o=>o.hq)||null, hqDead:false, won:false, shown:false,
-    cdRkt:0, cdAir:6, cdArt:3, salvo:null, eart:16, autoTg:null,
+    cdTow:0, towN:t.towMax||1, tankKills:0, cdRkt:0, cdAir:6, cdArt:3, salvo:null, eart:16, autoTg:null,
     earned:0, kills:0, shake:0, over:false, overT:0, paused:false, cam:{x:0,y:0}, msg:'', msgT:0 };
   G.gx=null; G.ground=paintOverview(obs,G.trees);
   if (G.def && G.def.limit && WW>3000) G.def=Object.assign({},G.def,{limit:G.def.limit+480});      /* the ground to cover is far larger now */
@@ -3169,6 +3181,7 @@ function hurtEnemy(e,d,byPlayer){
     label(e.x,e.y-e.r,'+'+c+tag,'#ffd75a');
     if (Math.random()<(e.T.isBoss?1:.14)) G.pk.push({x:e.x+rand(-30,30),y:e.y+rand(-30,30),life:16});
     G.shake=Math.max(G.shake,e.T.isBoss?14:5);
+    if (byPlayer && !e.T.static && ++G.tankKills===TOW.need && !G.t.towCd){ G.msg='TOW MISSILES UNLOCKED  ·  [C]'; G.msgT=3; sfx(520,.3,'triangle',.07); }      /* guns, bunkers and parked aircraft are not tanks */
   }
 }
 function hurtAlly(a,d){
@@ -3259,6 +3272,33 @@ function trackMarks(o, dist, fwd, dh){
       G.fx.push({smoke:true,dust:true,x:o.x-Math.cos(o.hull)*o.r,y:o.y-Math.sin(o.hull)*o.r,vx:rand(-12,12),vy:rand(-12,12),life:l,max:l,r:rand(4,7)}); }
     for (const t of treesNear()) if (t.alive && Math.abs(t.x-o.x)<o.r && Math.hypot(t.x-o.x,t.y-o.y)<o.r*.75) fell(t,o.hull);
   }
+}
+
+/* ---------- TOW missile: earned by destroying tanks in this battle, then steered onto the line of sight all the way in ---------- */
+const TOW={need:4, cd:15, v:520, turn:4.2, range:1500, dmg:320, pen:800, boomR:46, boomD:90};
+const towLock=()=>!G.t.towCd && G.tankKills<TOW.need, towCd=()=>G.t.towCd||TOW.cd, towMax=()=>G.t.towMax||1;      /* a vehicle with its own launcher (towCd) has missiles from the start */
+function towAim(){                                       /* the direction the sight is looking */
+  const p=G.p, t=G.autoTg;
+  if (save.aim && t && t.hp>0) return Math.atan2(t.y-p.y,t.x-p.x);
+  if (mouse.seen && !mouse.kb){ const q=mWorld(); if (Math.hypot(q[0]-p.x,q[1]-p.y)>p.r) return Math.atan2(q[1]-p.y,q[0]-p.x); }
+  return p.tur; }
+function fireTow(){
+  if (!G || G.over || G.paused) return;
+  if (towLock()){ const n=TOW.need-G.tankKills; G.msg='TOW LOCKED — DESTROY '+n+' MORE TANK'+(n>1?'S':''); G.msgT=1.6; return sfx(120,.08,'square',.03); }
+  if (G.towN<1) return sfx(120,.08,'square',.03);
+  const p=G.p, c=Math.cos(p.tur), n=Math.sin(p.tur), o=G.t.towCd?-1.2*tankDim(G.t).u*p.r:0, x=p.x+c*p.r*1.1-n*o, y=p.y+n*p.r*1.1+c*o;      /* the launcher box is on the left of the turret */
+  G.towN--; if (G.cdTow<=0) G.cdTow=towCd();             /* missiles are reloaded one at a time */
+  G.bul.push({x,y,z:HG(p.x,p.y)+p.r*.9,vz:0,g:0,vx:c*TOW.v,vy:n*TOW.v,dmg:TOW.dmg,pen:TOW.pen,r:4,life:TOW.range/TOW.v,side:0,pl:true,col:'#ffb070',rocket:true,tow:true,boomR:TOW.boomR,boomD:TOW.boomD});
+  flash(x,y,40); smoke(p.x-c*p.r,p.y-n*p.r,5); G.shake=Math.max(G.shake,4); sfx(220,.7,'sawtooth',.06);
+}
+function towGuide(b,dt){
+  if (G.over) return;                                    /* nobody at the sight: it flies on straight */
+  const p=G.p, a=towAim(), c=Math.cos(a), n=Math.sin(a), al=Math.max(0,(b.x-p.x)*c+(b.y-p.y)*n)+160;      /* a point on the line of sight just ahead of the missile */
+  const h=turnTo(Math.atan2(b.vy,b.vx),Math.atan2(p.y+n*al-b.y,p.x+c*al-b.x),TOW.turn*dt); b.vx=Math.cos(h)*TOW.v; b.vy=Math.sin(h)*TOW.v;
+  const gr=(x,y)=>HG(clamp(x,0,WW),clamp(y,0,WH)), t=rayTarget(b.x,b.y,h,0,900), d=t?Math.hypot(t.x-b.x,t.y-b.y):1e9;
+  let z=Math.max(gr(b.x,b.y),gr(b.x+b.vx*.12,b.y+b.vy*.12))+14;                                          /* skims the ground, and climbs for a helicopter */
+  if (t && t.heli && !t.boat) z=Math.max(z,HG(t.x,t.y)+105+t.r*.55); else if (t && d<120) z=t.boat?t.r*.4:HG(t.x,t.y)+(t.r||8)*.6;
+  b.vz=clamp((z-b.z)*6,-320,320);
 }
 
 /* ---------- support weapons ---------- */
@@ -3523,7 +3563,7 @@ function update(dt){
     for (const w of G.wrecks) if (w.scrap && Math.hypot(w.x-p.x,w.y-p.y)<w.r+p.r+8+G.mag){ earn(w.scrap); label(w.x,w.y-w.r,'SALVAGE +'+w.scrap,'#ffd75a'); w.scrap=0; job('salv'); sfx(500,.08,'triangle',.05); }
   }
   /* support timers */
-  G.cdRkt=Math.max(0,G.cdRkt-dt); G.cdAir=Math.max(0,G.cdAir-dt); G.cdArt=Math.max(0,G.cdArt-dt);
+  if (G.cdTow>0){ G.cdTow-=dt; if (G.cdTow<=0){ G.towN++; G.cdTow=G.towN<towMax()?towCd():0; } } G.cdRkt=Math.max(0,G.cdRkt-dt); G.cdAir=Math.max(0,G.cdAir-dt); G.cdArt=Math.max(0,G.cdArt-dt);
   for (const q of G.sched){ q.t-=dt; if (q.t<=0){
     if (q.crate){ G.crates.push({x:q.x,y:q.y,v:q.v}); boom(q.x,q.y,'#b9b9a8',8,90); sfx(300,.12,'triangle',.05); }
     else if (q.plane) G.planes.push({x:q.x-Math.cos(q.an)*900,y:q.y-Math.sin(q.an)*900,vx:Math.cos(q.an)*900,vy:Math.sin(q.an)*900,life:2.4});
@@ -3612,6 +3652,7 @@ function update(dt){
   if (!G.over){ pushOut(p); if (G.amph){ p.px=p.x; p.py=p.y; } else waterBlock(p); }
   /* shells and rockets (two sub-steps so fast shells cannot skip through a target) */
   for (const b of G.bul){
+    if (b.tow) towGuide(b,dt);
     if (b.rocket && G.fx.length<380 && Math.random()<.6){ const l=rand(.3,.6); G.fx.push({smoke:true,x:b.x,y:b.y,vx:rand(-8,8),vy:rand(-8,8),life:l,max:l,r:rand(3,5)}); }
     for (let st=0; st<2 && b.life>0; st++){
       if (b.z!==undefined){ const hh=dt/2; if (b.drag){ const q=Math.exp(-b.drag*hh); b.vx*=q; b.vy*=q; } if (b.g!==0) b.vz-=GRAV*hh; b.z+=b.vz*hh; }
@@ -4113,17 +4154,17 @@ function drawHUD(){
     if (G.s.thm) tag('THERMAL',true);
     if (G.s.aps) tag(G.apsT>0?'APS '+Math.ceil(G.apsT)+'s':'APS READY',!(G.apsT>0)); }
   /* support weapons */
-  const sup=[['R','ROCKETS',G.cdRkt,22],['Q','AIRSTRIKE',G.cdAir,45],['G','ARTILLERY',G.cdArt,35]];
+  const sup=[['R','ROCKETS',G.cdRkt,22],['Q','AIRSTRIKE',G.cdAir,45],['G','ARTILLERY',G.cdArt,35],['C','TOW MISSILE',G.cdTow,towCd(),towLock(),G.towN]];
   sup.forEach((q,i)=>{
-    const bx=16+i*126, by=H-58, rdy=q[2]<=0;
+    const bx=16+i*126, by=H-58, lock=q[4], rdy=!lock && (q[2]<=0 || q[5]>0);
     g.fillStyle='rgba(0,0,0,.6)'; g.beginPath(); g.roundRect(bx,by,118,42,7); g.fill();
-    g.fillStyle=rdy?'rgba(143,220,90,.25)':'rgba(217,198,106,.18)'; g.beginPath(); g.roundRect(bx,by,118*(1-q[2]/q[3]),42,7); g.fill();
+    g.fillStyle=rdy?'rgba(143,220,90,.25)':'rgba(217,198,106,.18)'; g.beginPath(); g.roundRect(bx,by,118*(lock?G.tankKills/TOW.need:1-q[2]/q[3]),42,7); g.fill();
     g.strokeStyle=rdy?'#8fdc5a':'#4a5233'; g.lineWidth=1.5; g.beginPath(); g.roundRect(bx,by,118,42,7); g.stroke();
     g.textAlign='left'; g.fillStyle=rdy?'#e8e6d8':'#8d9373'; g.font='bold 12px Trebuchet MS,sans-serif'; g.fillText('['+q[0]+'] '+q[1],bx+10,by+18);
-    g.font='11px Trebuchet MS,sans-serif'; g.fillStyle=rdy?'#8fdc5a':'#9aa07f'; g.fillText(rdy?'READY':Math.ceil(q[2])+' s',bx+10,by+33);
+    g.font='11px Trebuchet MS,sans-serif'; g.fillStyle=rdy?'#8fdc5a':'#9aa07f'; g.fillText(lock?'tanks '+G.tankKills+' / '+TOW.need:q[5]!==undefined && towMax()>1?q[5]+' / '+towMax()+(q[2]>0?' · '+Math.ceil(q[2])+' s':' READY'):rdy?'READY':Math.ceil(q[2])+' s',bx+10,by+33);
   });
   G.parts.forEach((q,i)=>{                                   /* fitted special parts */
-    const per=Math.max(1,Math.floor((W-200-(16+3*126+8))/104)), P=PARTS[q.id], bx=16+3*126+8+(i%per)*104, by=H-58-Math.floor(i/per)*48, rdy=q.cd<=0, on=(q.id==='nitro'&&G.boostT>0)||(q.id==='smoke'&&G.smokeT>0)||(q.id==='rapid'&&G.rapidT>0)||(q.id==='flare'&&G.flareT>0);
+    const per=Math.max(1,Math.floor((W-200-(16+4*126+8))/104)), P=PARTS[q.id], bx=16+4*126+8+(i%per)*104, by=H-58-Math.floor(i/per)*48, rdy=q.cd<=0, on=(q.id==='nitro'&&G.boostT>0)||(q.id==='smoke'&&G.smokeT>0)||(q.id==='rapid'&&G.rapidT>0)||(q.id==='flare'&&G.flareT>0);
     g.fillStyle='rgba(0,0,0,.6)'; g.beginPath(); g.roundRect(bx,by,98,42,7); g.fill();
     g.fillStyle=on?'rgba(127,214,255,.35)':rdy?'rgba(127,214,255,.2)':'rgba(217,198,106,.18)'; g.beginPath(); g.roundRect(bx,by,98*(1-Math.max(0,q.cd)/P.cd),42,7); g.fill();
     g.strokeStyle=rdy?'#7fd6ff':'#4a5233'; g.lineWidth=1.5; g.beginPath(); g.roundRect(bx,by,98,42,7); g.stroke();
@@ -4515,6 +4556,9 @@ function mkProps(){
     for (const a of [0,2.3,-2.3]) mb.beam([0,.6,0],[Math.cos(a)*.6,0,Math.sin(a)*.6],.035,[.13,.15,.12,1]);
     mb.cylX(-.75,1.0,.72,0,.13,.13,8,ol,[.03,.03,.02,1]); mb.box(-.3,.6,.13,.12,.86,.4,[.16,.18,.15,1]);
     mb.box(-.65,0,-.6,-.45,.5,-.4,[.29,.34,.2,1]); mb.box(-.8,0,.35,-.6,.5,.55,[.29,.34,.2,1]); V3.atgm=mb.done(); }
+  { const mb=new MB(), ol=[.3,.34,.22,1], dk=[.12,.13,.12,1];                                 /* TOW missile in flight, nose along +x */
+    mb.cylX(-1,.75,0,0,.16,.16,8,ol,dk); mb.cylX(.75,1.25,0,0,.16,.04,8,dk,null);
+    mb.box(-.95,-.02,-.6,-.6,.02,.6,dk); mb.box(-.95,-.6,-.02,-.6,.6,.02,dk); V3.tow=mb.done(); }
   { const k=[.1,.1,.1,1];                                                                    /* towed howitzers, each after its real gun: barrel length, wheels, shield and trail layout differ */
     const how=o=>{ const mb=new MB(), c=o.c, d=[c[0]*.62,c[1]*.62,c[2]*.62,1], el=o.el, ce=Math.cos(el), se=Math.sin(el), py=o.py, at=t=>[t*ce,py+t*se,0];
       for (const q of o.legs) mb.beam([q[0],py*.7,q[1]],[q[2],.05,q[3]],.05,d), mb.box(q[2]-.07,0,q[3]-.09,q[2]+.07,.12,q[3]+.09,d);       /* trails and spades */
@@ -5251,6 +5295,9 @@ function xmesh(S){ const k=S.xm.k+S.color, C=V3.xm||(V3.xm={}); if (C[k]) return
       B(-1.9,.74,-1.35,.35,.81,.35,sd); B(-3.0,.12,-1.2,-2.55,.66,1.2,sd); B(-3.02,.2,-1.0,-3.0,.58,-.1,dk); B(-3.02,.2,.1,-3.0,.58,1.0,dk);
       for (const g of [-1,1]) mb.cyl([-2.3,.74,g*1.35],[-2.3,2.5,g*1.35],.03,.02,5,dk); mb.cyl([-1.6,.74,0],[-1.6,1.5,0],.04,.04,5,dk); B(-1.68,1.5,-.08,-1.52,1.6,.08,sd);
       for (const g of [-1,1]) B(-.6,.12,g*1.74,.85,.62,g*1.8,sd); } }
+  else if (S.xm.k==='m2'){                                                                     /* Bradley: twin TOW box on the left of the turret, gunner's sight on the roof to the right */
+    B(-.65,.08,-1.0,.75,.6,-1.42,b); B(-.35,.2,-.8,.35,.45,-1.02,sd); B(.72,.05,-.98,.8,.63,-1.44,sd); for (const y of [.2,.47]) mb.cylX(.8,.83,y,-1.21,.1,.1,12,dk,dk);
+    B(.15,.62,.25,.6,.88,.66,sd); B(.6,.67,.3,.62,.84,.61,dk); }
   else if (S.xm.k==='tos'){ B(.9,-.5,-.7,2.3,0,.7,sd); B(0,0,-1.45,3.4,1.1,1.45,b); B(-.06,-.04,-1.5,.1,1.14,1.5,sd); B(3.3,-.04,-1.5,3.42,1.14,1.5,sd);
     for (let r=0;r<3;r++) for (let c=0;c<8;c++) mb.cylX(3.42,3.45,.2+r*.35,-1.19+c*.34,.14,.14,10,dk,dk); }
   else if (S.xm.k==='mlrs'){ B(.3,-.15,-1.0,2.4,.15,1.0,sd); B(0,.15,-1.42,4.0,1.3,1.42,b); B(-.05,.1,-1.46,.12,1.35,1.46,sd); B(1.9,.12,-1.45,2.05,1.33,1.45,sd); B(3.9,.1,-1.46,4.03,1.35,1.46,sd); B(3.95,.2,-.06,4.04,1.25,.06,sd);
@@ -5491,6 +5538,7 @@ function draw3D(){
       else { dm(V3.bunker,m4.at(e.x,h,e.y,0,e.r),{add,d:V3.dCon}); dm(V3.bgun,m4.mul(m4.at(e.x,h,e.y,e.tur,e.r),m4.tr(-(e.recoil||0),0,0)),{add}); } }
     else drawTank3(e,e.T,false,e.hit>0,e.recoil); }
   if (!G.over) drawTank3(p,G.t,false,p.hit>0,p.recoil);
+  for (const b of G.bul) if (b.tow) dm(V3.tow,m4.at(b.x,b.z,b.y,Math.atan2(b.vy,b.vx),7),{});
   for (const u of G.inf){ if (u.dead || !seen(u.x,u.y)) continue; const f=u.side===0;
     const hu=HG(u.x,u.y)-(u.trench?5:0); { const mv=u.mv>0, pose=u.trench?0:mv?[1,4,2,5][((performance.now()/150+u.x)|0)&3]:(u.k==='mor'||u.k==='mg'||(u.tg&&u.see))?3:0; dm(V3.men[f?0:1][pose],m4.at(u.x,hu,u.y,u.a,1),{hot:1}); }
     if (u.k==='mor' || u.k==='mg') dm(u.k==='mor'?V3.mortar:V3.mgun,m4.at(u.x+Math.cos(u.a)*7,hu,u.y+Math.sin(u.a)*7,u.a,1)); }
@@ -5628,7 +5676,7 @@ function padPoll(now){
     if (PAD.foc){ PAD.foc.classList.remove('padf'); PAD.foc=null; }
     PAD.sx=dz(gp.axes[0]); PAD.th=-dz(gp.axes[1]); PAD.tk=dz(gp.axes[2]); if (PAD.tk) mouse.kb=true;
     const f=b(7); if (f && !PAD.fire){ mouse.shot=true; mouse.shotAt=now; } PAD.fire=f;
-    const map={1:'KeyX',2:'KeyQ',3:'KeyG',4:'KeyT',5:'KeyF',8:'KeyV',9:'KeyP',12:'KeyM',14:'Digit1',15:'Digit2',13:'Digit3'};
+    const map={1:'KeyX',2:'KeyQ',3:'KeyG',4:'KeyT',5:'KeyF',8:'KeyV',9:'KeyP',12:'KeyM',14:'Digit1',15:'Digit2',13:'Digit3',11:'KeyC'};
     for (const i in map) if (hit(+i)) key(map[i]);
     if (hit(0)) key(G.world && G.zoneIn ? 'Enter' : 'KeyR');
   } else if (ov){                                                                                   /* in a menu */
